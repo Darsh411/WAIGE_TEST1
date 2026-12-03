@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+.git
+.gitignore
+*.local
+*.log
+.vscode
+.idea
+.DS_Store
+README.md
+06-zen-admin*.html
+Dockerfile
+.dockerignore

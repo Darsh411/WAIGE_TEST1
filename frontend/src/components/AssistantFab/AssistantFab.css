@@ -1,0 +1,123 @@
+.assistant-fab-wrap {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  /* Only the bubble + label are clickable — the wrapper's dead space
+     (padding between them, gap area) must not intercept clicks on page
+     content visually below it. Without this, buttons on short pages like
+     Investment Declarations / Actual Proof Submissions become unclickable
+     even though nothing is actually painted over them. */
+  pointer-events: none;
+}
+.assistant-fab,
+.assistant-fab-label {
+  pointer-events: auto;
+}
+
+/* Hide while any centered modal is open. `.v2-overlay` (v2-shared.css) and
+   the FAB both sit at z-index: 900, so the bubble would otherwise cover the
+   modal's Save/Submit button — reported on Payroll Transactions pages
+   (VPF/NPS declarations, Vehicle Information, Claim Reimbursement, etc.).
+   `[role="dialog"]` covers any future ARIA-conforming dialog too. */
+body:has(.v2-overlay) .assistant-fab-wrap,
+body:has([role="dialog"]) .assistant-fab-wrap {
+  display: none;
+}
+
+/* Pill label above the bubble */
+.assistant-fab-label {
+  position: relative;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--drawer);
+  border: 1px solid var(--faint);
+  box-shadow: var(--shadow-card);
+  animation: assistant-label-in 0.5s ease-out 0.3s both,
+    assistant-label-bob 3s ease-in-out 1s infinite;
+}
+/* Little pointer connecting the label down to the bubble */
+.assistant-fab-label::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--drawer);
+  border-right: 1px solid var(--faint);
+  border-bottom: 1px solid var(--faint);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes assistant-label-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes assistant-label-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.assistant-fab {
+  z-index: 900;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: transform var(--ease-fast), box-shadow var(--ease-normal);
+  animation: assistant-fab-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.assistant-fab:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+}
+.assistant-fab:active {
+  transform: translateY(0) scale(0.97);
+}
+
+@keyframes assistant-fab-pop {
+  from {
+    transform: scale(0) rotate(-30deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .assistant-fab-wrap {
+    right: 16px;
+    bottom: 16px;
+  }
+  .assistant-fab-label {
+    display: none;
+  }
+}

@@ -1,0 +1,63 @@
+/* Centred in whatever space the page area gives it, so the icon lands in the
+   same spot on every screen regardless of the content it stands in for.
+ *
+ * Held invisible for the first 220ms. A response that lands inside that window
+ * never paints a spinner at all — flashing one on and off again reads as a
+ * glitch, and the eye tracks it as slower than simply waiting. Only requests
+ * that are genuinely slow ever show it. The delay is on the reveal, not on the
+ * data: content still appears the moment it arrives.
+ */
+.page-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46vh;
+  width: 100%;
+  opacity: 0;
+  animation: page-loader-reveal 0.18s ease-out 0.22s forwards;
+}
+
+@keyframes page-loader-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+.page-loader-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--faint);
+  border-top-color: var(--violet);
+  border-radius: 50%;
+  animation: page-loader-spin 0.75s linear infinite;
+}
+
+@keyframes page-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Announced, never painted — the spinner is the visible state. */
+.page-loader-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loader-spinner {
+    animation-duration: 2s;
+  }
+
+  /* Keep the delay, drop the fade. */
+  .page-loader {
+    animation-duration: 0.01s;
+  }
+}

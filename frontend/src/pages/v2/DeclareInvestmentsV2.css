@@ -1,0 +1,369 @@
+/* ═══════════════════════════════════════════════════════════
+   Declare Investments V2 — bento dashboard page-specific styles
+   Shared styles from v2-shared.css (v2-hero, v2-bento, v2-overlay, etc.)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Card inputs (reused inside modals) ───
+   Sized exactly like .form-control (FormField.css): these sit in the same
+   cards as date pickers and read-only fields, so a smaller box here made
+   every row uneven. */
+
+.div2-input {
+  box-sizing: border-box;
+  min-height: 42px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 20px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  width: 100%;
+  outline: none;
+  transition: border-color var(--ease-fast);
+  box-sizing: border-box;
+}
+
+.div2-input:focus {
+  border-color: var(--violet);
+}
+
+.div2-input--amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  width: 130px;
+  min-width: 130px;
+}
+
+.div2-input--remarks {
+  width: 140px;
+  min-width: 140px;
+}
+
+.div2-input--readonly {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+
+.div2-input--readonly:focus {
+  border-color: transparent;
+}
+
+/* ─── Proof upload button ─── */
+
+.div2-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--violet) 25%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: background var(--ease-fast);
+  white-space: nowrap;
+}
+
+.div2-upload-btn:hover {
+  background: color-mix(in srgb, var(--violet) 16%, transparent);
+}
+
+.div2-file-name {
+  font-size: 10px;
+  color: var(--mint);
+  margin-top: 2px;
+}
+
+/* ─── Remove button for rent cards ─── */
+
+.div2-remove-btn {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--rose);
+  background: none;
+  border: 1px solid var(--rose);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: background var(--ease-fast);
+}
+
+.div2-remove-btn:hover {
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+}
+
+/* ─── Add entry row ─── */
+
+.div2-add-row {
+  margin-top: 12px;
+}
+
+/* ─── Form sections inside modals ─── */
+
+.div2-form-section {
+  padding: 4px 0;
+}
+
+.div2-form-section .v2-form-grid {
+  max-width: 700px;
+}
+
+/* ─── Declaration section styling ─── */
+
+.div2-declaration {
+  margin-top: var(--sp-xl);
+}
+
+.div2-declaration .g-card-body {
+  padding: 20px;
+}
+
+.div2-declaration .g-card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--faint);
+}
+
+/* ─── Tax calc total row ─── */
+
+.div2-tax-total {
+  font-weight: 700;
+}
+
+.div2-tax-total .v2-kv-value {
+  color: var(--mint);
+}
+
+/* ─── Rent card layout inside modals ─── */
+
+.div2-rent-card {
+  padding: 16px 20px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.div2-rent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Label above control, as in .v2-form-grid. Controls fill their column —
+   the fixed amount width is for the list rows, not a grid cell. */
+.div2-rent-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.div2-rent-grid .div2-input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* In a form grid the upload button stands in for a field, so it takes the
+   field's height and shape rather than a small pill's. */
+.div2-rent-grid .div2-upload-btn,
+.v2-form-grid .div2-upload-btn,
+.div2-proof-field .div2-upload-btn {
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+}
+
+/* In a list row it takes the same fixed width as the amount boxes beside it. */
+.div2-proof-field .div2-upload-btn {
+  width: 130px;
+}
+
+/* Every amount — declared (read-only) or actual (typed) — reads the same way
+   in every modal: right-aligned tabular figures at the input's weight, so a
+   declared/actual pair lines up digit for digit. */
+.div2-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.readonly-field.div2-amount {
+  font-weight: 400;
+}
+
+/* Forces a form-grid cell onto a fresh row, leaving the rest of the row above
+   empty rather than pulling this field up beside it. */
+.v2-form-grid .div2-row-start {
+  grid-column: 1;
+}
+
+.div2-rent-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ─── Deduction card item layout ─── */
+
+.div2-deduction-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  transition: border-color var(--ease-fast);
+}
+
+.div2-deduction-item:hover {
+  border-color: color-mix(in srgb, var(--violet) 25%, var(--faint));
+}
+
+.div2-deduction-item--filled {
+  border-color: color-mix(in srgb, var(--mint) 25%, var(--faint));
+}
+
+.div2-deduction-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.div2-deduction-name {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.div2-deduction-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ─── Actual proof dual amount layout ─── */
+
+.div2-proof-amounts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Label above value, spaced like every other field; the label itself is the
+   shared .field-label. */
+.div2-proof-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Declared (read-only) and Actual (input) side by side: same width so the
+   pair reads as one aligned block on every row. */
+.div2-proof-field .readonly-field,
+.div2-proof-field .div2-input--amount {
+  width: 130px;
+  min-width: 130px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Hero card regime toggle ─── */
+
+/* Choosing a regime changes the employee's tax for the year, so the control is
+   sized as a real choice rather than a pair of chips: full-width halves, a
+   touch-sized target, and an unmistakable selected state. */
+.div2-hero-regime {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.div2-hero-regime-btn {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 9px 16px;
+  min-height: 38px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--faint);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all var(--ease-fast);
+}
+
+.div2-hero-regime-btn:hover:not(.div2-hero-regime-btn--active) {
+  border-color: var(--violet);
+  background: var(--panel);
+}
+
+.div2-hero-regime-btn--active {
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--violet) 35%, transparent);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .div2-input--amount,
+  .div2-input--remarks {
+    width: 100px;
+    min-width: 100px;
+  }
+
+  .div2-rent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .div2-deduction-item {
+    flex-wrap: wrap;
+  }
+
+  .div2-proof-amounts {
+    flex-wrap: wrap;
+  }
+}
+
+/* Submission feedback from POST /v1/execute. */
+.div2-submit-msg {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.div2-submit-msg--error {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.div2-submit-msg--ok {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+.div2-submit-fields {
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}

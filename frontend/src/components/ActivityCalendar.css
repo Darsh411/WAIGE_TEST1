@@ -1,0 +1,605 @@
+.cal-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  margin-bottom: var(--sp-xl);
+}
+
+.cal-card-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--faint);
+}
+
+/* The date picker's calendar button, sized to sit in line with Today / ‹ ›. */
+.cal-controls .popover-trigger {
+  width: 34px;
+  height: 34px;
+}
+
+.cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.cal-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--text);
+  margin: 0;
+}
+
+.cal-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-btn,
+.cal-nav {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--ease-fast),
+    background var(--ease-fast);
+}
+
+.cal-btn {
+  padding: 0 14px;
+  font-size: var(--fs-sm);
+}
+
+.cal-nav {
+  width: 34px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cal-btn:hover,
+.cal-nav:hover {
+  border-color: var(--violet);
+  background: var(--panel);
+}
+
+/* ─── Weekday header ─── */
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid var(--faint);
+  border-bottom: 1px solid var(--faint);
+  /* Opaque. --panel-2 is a ~6% wash, so without the page ground layered under
+     it whatever passes beneath the strip reads through it. */
+  background:
+    linear-gradient(var(--panel-2), var(--panel-2)),
+    var(--ink);
+  /* Above the grid. .cal-grid is its own stacking context at z-index 0, so
+     this beats EVERY cell inside it — including today's opaque square, which
+     used to paint over this strip from the top row — without the cells losing
+     their own ordering relative to one another. */
+  position: relative;
+  z-index: 1;
+}
+
+.cal-weekdays span {
+  padding: 8px 10px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ─── Day grid ─── */
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  /* Its own stacking context, so the cells' z-indexes (up to 10, for the open
+     action menu) resolve INSIDE the grid instead of competing with the weekday
+     header. Without it, today's opaque square at z-index 2 outranked the
+     header and, in the top row, painted over it.
+
+     The grid as a whole sits at 0 and the header at 1, so the header always
+     wins — while a hovered top-row cell still lifts over its neighbours
+     within the grid, which is what the lift is for. */
+  position: relative;
+  z-index: 0;
+}
+
+.cal-cell {
+  min-height: 96px;
+  padding: 6px 8px;
+  border-right: 1px solid var(--faint);
+  border-bottom: 1px solid var(--faint);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Was overflow: hidden — but the action menu needs to float above adjacent
+     cells. The relative + z-index makes the hovered/menu-open cell rise
+     without shifting the grid. */
+  position: relative;
+  outline: 1.5px solid transparent;
+  outline-offset: -1.5px;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease,
+    outline-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+/* Same treatment as the Dashboard salary chart + Analytics bar hover:
+   darken slightly, lift 4px, add a violet accent border + soft glow. */
+/* Every cell hovers, adjacent-month days included. They are real dates that
+   accept the same actions, so excluding them made them read as disabled. */
+.cal-cell:hover,
+.cal-cell.is-menu-open {
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  /* 1.5px, down from 4. The lift moves the whole cell — outline included — so
+     the violet border necessarily crosses into the cell above; any non-zero
+     value overlaps by that much. Kept small enough that the encroachment is
+     not the thing you notice, while the cell still reacts. */
+  transform: translateY(-1.5px);
+  filter: brightness(0.94) saturate(1.1);
+  outline-color: color-mix(in srgb, var(--violet) 65%, transparent);
+  /* Falls below the cell only. A blur spreads in every direction, and the old
+     8px y-offset did not clear a 20px one — so the top of the glow reached up
+     over the row above and, from the first row, over the weekday header. The
+     negative spread pulls it in so the blur never crosses the top edge, and
+     the offsets are sized to the 2px lift rather than the original 4px. */
+  box-shadow: 0 6px 12px -6px rgba(167, 139, 250, 0.45);
+  z-index: 2;
+}
+/* The open cell must clear its neighbours' 3-dot triggers (z-index: 3), which
+   otherwise punched through the menu and looked like the cell below had
+   sprouted its own dots on top of the popup. */
+.cal-cell.is-menu-open {
+  z-index: 10;
+}
+/* Light mode: brightness(0.94) reads too dark on white cells; soften the
+   darken and use a warmer glow. */
+body.light .cal-cell:hover,
+body.light .cal-cell.is-menu-open {
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+  filter: brightness(0.98) saturate(1.15);
+  /* Downward only, as in dark mode — see the note on .cal-cell:hover. */
+  box-shadow: 0 5px 10px -5px rgba(167, 139, 250, 0.3);
+}
+
+.cal-cell:nth-child(7n) {
+  border-right: none;
+}
+
+/* The first row does not lift. The weekday header above it is opaque and sits
+   over the grid (so today's square cannot paint onto it), which means a cell
+   that rises even 1.5px has its top edge — outline and all — clipped behind
+   that strip. These cells still take the tint, the outline and the glow; they
+   just hold their position. */
+.cal-cell:nth-child(-n + 7):hover,
+.cal-cell:nth-child(-n + 7).is-menu-open {
+  transform: none;
+}
+
+.cal-daynum {
+  /* Day number pinned to top-left of the cell. The 3-dot menu trigger sits
+     in the top-right, so this reads as a clean "date on the left, actions
+     on the right" pair. */
+  align-self: flex-start;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Adjacent-month days are de-emphasised, not disabled. At 55% transparency
+   they read as greyed-out and unusable; they are ordinary dates that take the
+   same actions, so the distinction is carried by weight and a light knock-back
+   rather than by fading them out. */
+/* Adjacent-month days are clearly dimmed, day number and shift tags alike, so
+ * the current month reads as the subject of the grid.
+ *
+ * This was briefly lightened after they were reported as looking disabled, but
+ * that was the wrong lever: what made them read as dead was having no hover
+ * state and no 3-dot menu, both since restored. With those back, the cells are
+ * visibly interactive on approach, so the resting state can be properly quiet
+ * — dimmed at rest, full strength on hover. */
+/* Adjacent-month days stay dimmed — day number and shift tags alike — whether
+ * or not the cursor is over them. An earlier version lifted the dimming on
+ * hover, which meant that sweeping across the grid kept flashing those cells
+ * back to full strength and they never read as "not this month".
+ *
+ * Targets the number and the pills, NOT the cell: a cell-level opacity would
+ * also wash out the 3-dot trigger and the action menu, which is a child of the
+ * cell and has to stay fully legible when open. */
+.cal-cell.is-outside .cal-daynum,
+.cal-cell.is-outside .cal-events,
+.cal-cell.is-outside .cal-cell-more {
+  opacity: 0.38;
+}
+
+/* No hover exception for the dots. An earlier version brought them back to
+   full opacity while the cursor was on the cell, which meant they never
+   actually looked dimmed at the moment anyone was looking at them. Only
+   keyboard focus and an open menu lift them, so the control is still
+   reachable and its open state still reads. */
+.cal-cell.is-outside .cal-cell-more:focus-visible,
+.cal-cell.is-outside.is-menu-open .cal-cell-more {
+  opacity: 1;
+}
+
+.cal-cell.is-outside .cal-daynum {
+  font-weight: 400;
+}
+
+/* The whole cell navigates to its date, so it should say so on approach. */
+.cal-cell.is-outside {
+  cursor: pointer;
+}
+
+/* Arrival cue for the date reached by clicking an adjacent-month day. A ring
+   rather than a fill, so it does not compete with today's tinted square —
+   both can be on screen at once and they mean different things.
+   Transient: the component clears it shortly after arrival, and these
+   transitions carry it out rather than letting it blink off. */
+/* Only outline-COLOR changes: .cal-cell already declares a 1.5px transparent
+   outline and transitions its colour, so matching that width means the ring
+   fades in and out instead of popping (outline-width is not animatable). */
+.cal-cell.is-selected {
+  position: relative;
+  z-index: 2;
+  outline-color: var(--violet);
+}
+
+.cal-cell.is-selected .cal-daynum {
+  color: var(--violet);
+  font-weight: 700;
+  transition: color var(--ease-normal);
+}
+
+/* Outside-month day number is a button that reroutes the calendar to that
+   month. Keep it looking like a plain dim numeral so the cell still reads
+   as "not this month". */
+.cal-daynum--outside {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--ease-fast);
+}
+.cal-daynum--outside:hover,
+.cal-daynum--outside:focus-visible {
+  color: var(--violet);
+  outline: none;
+}
+
+/* Today's square reads as one solid block.
+
+   The tint is mixed into --ink, the page ground, never into an alpha value:
+   against --panel (~3.5% alpha) the fill stayed translucent and the
+   neighbouring cells' borders cut a visible line across it. Its own edges are
+   painted in that same colour so no seam crosses the highlight.
+
+   z-index 2 is bounded on both sides. Below it, the peers that draw the grid
+   borders — at z-index 0 their bottom border showed through the top of the
+   square as a hairline. Above it, the controls that live INSIDE cells:
+   .cal-cell-more is z-index 3, so raising today's cell to 3 made its
+   background paint over other cells' 3-dot triggers and event chips. */
+.cal-cell.is-today {
+  background: color-mix(in srgb, var(--violet) 34%, var(--ink));
+  /* The grid lines stay grey. Recolouring this cell's own right/bottom borders
+     tinted the rules it SHARES with the cells to its right and below, so the
+     highlight appeared to run on into its neighbours. The inset ring marks the
+     day instead, and it is painted inside the cell's own box. */
+  box-shadow: inset 0 0 0 1.5px var(--violet);
+  position: relative;
+  z-index: 2;
+}
+
+.cal-cell.is-today .cal-daynum {
+  /* Full-contrast text on the tinted ground: violet-on-violet was the least
+     readable day in the grid, especially in dark mode. */
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Today opts out of most of the generic hover treatment.
+ *
+ * That treatment is built for a near-transparent cell: a translucent wash, a
+ * 4px lift, a darkening filter and a 20px outer glow. Today's square is an
+ * opaque block sitting above its neighbours, and each of those reads wrong on
+ * it — the wash lets the row above's borders show through, the lift slides a
+ * solid square over the cell above, the darkening fights the tint, and the
+ * glow spills the highlight onto the surrounding cells.
+ *
+ * What remains is a brighter fill plus the violet outline the hover rule
+ * already draws, which is enough to read as hover without leaving the cell. */
+.cal-cell.is-today:hover,
+.cal-cell.is-today.is-menu-open {
+  background: color-mix(in srgb, var(--violet) 42%, var(--ink));
+  transform: none;
+  /* The generic rule darkens on hover (brightness 0.94), which worked against
+     the brighter tint above — the two cancelled out. The fill alone carries
+     the state here. */
+  filter: none;
+  /* No shadow at all on hover. The generic glow is an OUTER shadow spreading
+     20px past the cell — soft and unnoticed under a near-transparent cell, but
+     under an opaque raised one it reads as the highlight bleeding onto the
+     neighbours. The inset ring goes too: the hover rule already draws a violet
+     outline at the same -1.5px offset, so keeping both stacked two rings in
+     one place and muddied the edge. */
+  box-shadow: none;
+}
+
+body.light .cal-cell.is-today:hover,
+body.light .cal-cell.is-today.is-menu-open {
+  box-shadow: none;
+}
+
+/* ─── Calendar events (GET /v1/calendar/events) ─── */
+
+.cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+/* Full-width event chip carrying the shift/day title. Uses the API colour
+   (`--pill`) as a soft tint + solid status dot, so it reads on both themes and
+   fits the app's glassy language rather than the old app's flat blocks. */
+.cal-event-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--pill) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pill) 34%, transparent);
+  min-width: 0;
+}
+.cal-event-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pill);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+.cal-event-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Status colour key — what each pill colour means. Centered below the grid. */
+.cal-status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;
+  padding: 18px 16px 8px;
+}
+.cal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.cal-status-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.cal-legend {
+  list-style: none;
+  margin: 0;
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--faint);
+}
+
+.cal-legend-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--fs-sm);
+}
+
+.cal-legend-date {
+  min-width: 24px;
+  color: var(--violet);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-legend-title {
+  color: var(--text);
+}
+
+.cal-legend-desc {
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .cal-cell {
+    min-height: 70px;
+    padding: 4px 5px;
+  }
+}
+
+/* ─── Per-cell 3-dot action menu ─── */
+
+.cal-cell-more {
+  position: absolute;
+  /* Clear of the 1.5px ring the cell draws inside its own edge (today's
+     highlight, and the arrival ring on .is-selected). At 4px the button sat
+     almost on top of that line; 6px matches the cell's own vertical padding
+     so the trigger and the day number share one inset. */
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Always fully visible — user needs to see actions exist without hovering. */
+  opacity: 1;
+  transition: background 0.15s, color 0.15s;
+  z-index: 3;
+}
+.cal-cell-more:hover {
+  background: color-mix(in srgb, var(--violet) 15%, transparent);
+  color: var(--text);
+}
+
+.cal-cell-menu {
+  position: absolute;
+  /* Sits just under the trigger: its 6px top plus the 22px button. */
+  top: 32px;
+  right: 6px;
+  min-width: 168px;
+  /* Solid opaque surface per theme so the menu never bleeds into the cells
+     underneath. `--panel` resolves to a near-transparent wash in both
+     themes and read as ghosted before. */
+  background: #14161f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  padding: 4px;
+  z-index: 10;
+  animation: cal-menu-in 0.15s ease-out;
+}
+@keyframes cal-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.cal-cell-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: var(--fs-sm, 13px);
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+.cal-cell-menu-item:hover {
+  background: color-mix(in srgb, var(--violet) 25%, transparent);
+}
+.cal-cell-menu-icon {
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+/* Date heading at the top of the menu, e.g. "AUGUST 16". */
+.cal-cell-menu-head {
+  padding: 8px 12px 6px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 4px;
+}
+
+/* Light theme — solid white popover with dark ink. */
+body.light .cal-cell-menu {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+body.light .cal-cell-menu-item,
+body.light .cal-cell-menu-icon {
+  color: #0a0a0a;
+}
+body.light .cal-cell-menu-item:hover {
+  background: color-mix(in srgb, var(--violet) 10%, transparent);
+}
+body.light .cal-cell-menu-head {
+  color: #55534a;
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Chaos — square + thick border + hard offset shadow to match the language. */
+body.ui-chaos .cal-cell-menu {
+  background: #ffffff;
+  border: 2px solid #0a0a0a;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #0a0a0a;
+  padding: 0;
+}
+body.ui-chaos .cal-cell-menu-head {
+  background: #0a0a0a;
+  color: #c8ff00;
+  font-family: 'Space Mono', monospace;
+  border-bottom: 2px solid #0a0a0a;
+  margin-bottom: 0;
+}
+body.ui-chaos .cal-cell-menu-item {
+  color: #0a0a0a;
+  border-radius: 0;
+  padding: 10px 12px;
+}
+body.ui-chaos .cal-cell-menu-icon {
+  color: #0a0a0a;
+}
+body.ui-chaos .cal-cell-menu-item:hover {
+  background: #c8ff00;
+}
+
+/* Narrow screens tighten the cell inset (see the 640px block above); the
+   in-cell controls follow it. Declared here rather than in that block because
+   it sits earlier in the file than .cal-cell-more — at equal specificity the
+   later rule would win and the override would silently do nothing. */
+@media (max-width: 640px) {
+  .cal-cell-more {
+    top: 4px;
+    right: 4px;
+  }
+  .cal-cell-menu {
+    top: 28px;
+  }
+}

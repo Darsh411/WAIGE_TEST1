@@ -1,0 +1,33 @@
+.table-toolbar-meta {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+.table-toolbar-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-toolbar-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background var(--ease-fast);
+}
+
+.table-toolbar-btn:hover {
+  color: var(--violet);
+  border-color: var(--faint);
+  background: var(--panel-2);
+}

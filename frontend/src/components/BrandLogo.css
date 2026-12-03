@@ -1,0 +1,110 @@
+/* ─── Endorsement lockup ────────────────────────────────────────────────
+   waige  |  A PRODUCT BY / PayAzzure          (brand guidelines p.13)
+   Waige leads, PayAzzure endorses. Everything is sized in em from
+   --brand-logo-size, so the lockup scales as a single unit. The width is
+   intrinsic rather than the old fixed 120px, since the lockup is wider.     */
+
+.brand-logo {
+  --brand-logo-size: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62em;
+  font-family: 'Manrope', sans-serif;
+  font-size: var(--brand-logo-size);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ─── "waige" ───
+   Manrope SemiBold, all lowercase (guidelines p.11). The colour comes from
+   --waige-ink, which is white on the dark theme and the true maroon on the
+   light one — never a tinted maroon.                                       */
+.brand-waige {
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  color: var(--waige-ink);
+}
+
+/* The "i" is a dotless ı (U+0131); its dot is drawn below so it can be gold
+   while the stem stays maroon. Degrades gracefully — if the glyph were ever
+   missing, the stem still renders, just without the tittle. */
+.brand-waige-i {
+  position: relative;
+}
+
+.brand-waige-i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 1.02em;
+  width: 0.148em;
+  height: 0.148em;
+  border-radius: 50%;
+  background: var(--brand-yellow);
+  transform: translateX(-50%);
+}
+
+/* ─── Divider rule ───
+   The guidelines require a fixed divider and at least 1X of clear space each
+   side, where X is the cap height of PayAzzure's "P" (~0.41em at this scale).
+   The 0.62em gap on .brand-logo clears that on both sides.                  */
+.brand-rule {
+  width: 1px;
+  height: 1.42em;
+  background: var(--faint);
+  flex: none;
+}
+
+/* ─── Endorsement: "A PRODUCT BY" over the PayAzzure wordmark ─── */
+.brand-endorse {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.14em;
+}
+
+.brand-endorse-label {
+  font-size: 0.3em;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* ─── PayAzzure wordmark ─── */
+.brand-payazzure {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 0.58em;
+  line-height: 1;
+}
+
+.brand-logo-pay {
+  font-weight: 300;
+  color: #fff;
+}
+
+.brand-logo-azz {
+  font-weight: 600;
+  color: var(--brand-blue);
+}
+
+.brand-logo-u {
+  font-weight: 600;
+  color: var(--brand-yellow);
+}
+
+.brand-logo-re {
+  font-weight: 600;
+  color: var(--brand-blue);
+}
+
+/* ─── Light theme ───
+   PayAzzure switches from Knockout Option 2 (white "Pay", approved for dark
+   grounds) to the Master Full Colour master, where "Pay" is Electric Blue.
+   The waige wordmark needs no rule here — --waige-ink already carries it back
+   to the true maroon.                                                       */
+body.light .brand-logo-pay {
+  color: var(--brand-blue);
+}

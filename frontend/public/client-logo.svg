@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="32" viewBox="0 0 120 32" role="img" aria-label="Client logo">
+  <!-- Placeholder client mark. Replace this file with the client's own logo. -->
+  <g fill="none" stroke="#8a8fa3" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M4 26 L14 6 L24 26 Z"/>
+    <path d="M9 26 L14 16 L19 26"/>
+  </g>
+  <text x="32" y="21" font-family="Manrope, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="#8a8fa3">ACME</text>
+  <text x="76" y="21" font-family="Manrope, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0.5" fill="#8a8fa3">Corp</text>
+</svg>

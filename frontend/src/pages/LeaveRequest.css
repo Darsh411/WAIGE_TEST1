@@ -1,0 +1,130 @@
+.leave-request {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.leave-request .view-head {
+  margin-bottom: var(--sp-xl);
+}
+
+.leave-request .view-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* ─── Card ─── */
+
+.lr-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.lr-card-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.lr-card-body {
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── Form rows ─── */
+
+.lr-row {
+  display: grid;
+  gap: 16px;
+}
+
+.lr-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lr-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lr-cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Labels wrap if needed so long ones ("Balance Leaves", "From Session")
+   never clip their column. Applies across zen dark/light and chaos. */
+.leave-request .form-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  letter-spacing: 0.4px;
+}
+
+/* Let long input text truncate cleanly instead of overflowing. */
+.leave-request .form-control {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* ─── Divider ─── */
+
+.lr-divider {
+  height: 1px;
+  background: var(--faint);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 640px) {
+  /* On phones drop everything to a single column so fields don't cramp. */
+  .lr-cols-2,
+  .lr-cols-3,
+  .lr-cols-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Submission feedback from POST /v1/execute. */
+.lr-submit-msg {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lr-submit-msg--error {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.lr-submit-msg--ok {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+/* Per-field detail the API returned. */
+.lr-submit-fields {
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}

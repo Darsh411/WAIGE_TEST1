@@ -1,0 +1,32 @@
+.rp-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rp-btn {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.rp-btn:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--violet);
+}
+
+.rp-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,0 +1,560 @@
+/* ═══════════════════════════════════════════════════════════
+   Chaos skin
+   ═══════════════════════════════════════════════════════════
+   A second look for the whole app. Same pages, same routes, same data — only
+   the styling changes. Applied by adding `ui-chaos` to <body> (see
+   hooks/useUiMode.ts); removing the class returns every screen to the classic
+   look with nothing else to undo.
+
+   It works as a skin rather than a parallel UI because the app is already
+   token-driven: ~2,200 var() references against ~140 hardcoded colours. Almost
+   everything below is therefore a token override, and the handful of component
+   rules that follow exist only for the effects tokens cannot express — the
+   glass blur, the ambient blobs, and border weight.
+
+   Design language, from 03-chaos-refined.html:
+     cream ground, black ink, lime and pink accents
+     Anton headlines / Bricolage Grotesque body / Space Mono labels
+     square corners, 2px black borders, hard offset shadows, no blur
+   ═══════════════════════════════════════════════════════════ */
+
+body.ui-chaos {
+  /* ─── Surfaces ─── */
+  /* The classic surfaces are translucent white over a dark ground. On a cream
+     ground they have to become opaque, or every card washes out. */
+  --ink: #f7f4ea;
+  --drawer: #f7f4ea;
+  --panel: #ffffff;
+  --panel-2: #ede9da;
+  --glass: #f7f4ea;
+  --card-bg: #f7f4ea;
+
+  /* ─── Text ─── */
+  --text: #0a0a0a;
+  --muted: #55534a;
+  --faint: #0a0a0a; /* borders: hairline greys become solid ink */
+  --on-accent: #0a0a0a;
+
+  /* ─── Accents ─── */
+  /* --violet and --mint are the app's two accent slots; here they carry the
+     chaos pair. Semantic colours stay semantic: rose still means error. */
+  --violet: #ff2e88;
+  --mint: #c8ff00;
+  --rose: #ff2e88;
+  --amber: #ff5c00;
+  --sky: #2b3bff;
+  --lime: #c8ff00;
+  --pink: #ff2e88;
+  --orange: #ff5c00;
+  --gradient-accent: linear-gradient(135deg, #c8ff00, #ff2e88);
+
+  /* Ambient atmosphere belongs to the dark theme; chaos is flat by design. */
+  --blob-opacity: 0;
+  --grain-opacity: 0;
+
+  /* ─── Typography ─── */
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Bricolage Grotesque', sans-serif;
+
+  /* ─── Shape ─── */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-pill: 0px;
+
+  /* ─── Shadows ─── */
+  --shadow-card: 4px 4px 0 #0a0a0a;
+  --shadow-hover: 6px 6px 0 #0a0a0a;
+
+  color-scheme: light;
+}
+
+/* The light-mode toggle is redundant here — chaos is a fixed palette, the way
+   the source design is. Keeping the same values under `.light` means the
+   sun/moon button cannot half-apply a theme this skin never had. */
+body.ui-chaos.light {
+  --ink: #f7f4ea;
+  --panel: #ffffff;
+  --panel-2: #ede9da;
+  --text: #0a0a0a;
+  --muted: #55534a;
+  --faint: #0a0a0a;
+  --glass: #f7f4ea;
+  --card-bg: #f7f4ea;
+  --on-accent: #0a0a0a;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Beyond tokens
+   ───────────────────────────────────────────────────────────── */
+
+/* Borders. Component CSS writes `1px solid var(--faint)` throughout, so the
+   colour comes from the token above but the weight cannot. This thickens any
+   element that ALREADY has a border — `border-width` paints nothing where
+   `border-style` is none, so it adds no borders of its own. SVG is excluded:
+   there the property means stroke geometry, not a frame. */
+body.ui-chaos *:not(svg):not(svg *) {
+  border-width: 2px;
+}
+
+/* Glass is the classic look's signature and the opposite of this one. */
+body.ui-chaos *:not(svg):not(svg *) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Ambient blobs and grain are positioned decoration, not tokens. */
+body.ui-chaos .login-glow,
+body.ui-chaos .login-blob,
+body.ui-chaos .glow {
+  display: none;
+}
+
+/* ─── Type ─── */
+body.ui-chaos h1,
+body.ui-chaos h2,
+body.ui-chaos h3,
+body.ui-chaos .view-title {
+  font-family: var(--font-display);
+  font-weight: 400; /* Anton ships one weight; asking for 700 fakes it */
+  letter-spacing: 0.5px;
+}
+
+/* Small print reads as machine output in this design. Space Mono is ~30%
+   wider than Manrope glyph-for-glyph, and the letter-spacing amplifies that.
+   Labels sitting in narrow form-grid columns (e.g. Leave Request's 5-column
+   row) overflow their cells; tighten the tracking and allow wrapping so
+   nothing clips. */
+body.ui-chaos .field-label,
+body.ui-chaos .form-label,
+body.ui-chaos .crumb,
+body.ui-chaos .g-card-label,
+body.ui-chaos .metric-key,
+body.ui-chaos th {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+body.ui-chaos .view-sub,
+body.ui-chaos .metric-val,
+body.ui-chaos td {
+  font-family: 'Space Mono', monospace;
+  /* Space Mono at the default `--fs-base` (14px) overflows narrow columns
+     — bump one step down so 5-col forms and dense tables fit without clip. */
+  font-size: 12px;
+  letter-spacing: 0.2px;
+}
+
+/* ─── Press interaction ─── */
+/* The design's one signature motion: buttons lift off their shadow on hover
+   and press into it on click. Excludes sidebar nav rows, topbar chrome
+   buttons, and expand/chev triggers — those are layout, not CTAs, and a
+   translate on them shifts labels off their column or clips them behind
+   the sidebar edge. */
+body.ui-chaos button:not(:disabled):not(.nav-item):not(.nav-chev):not(.rail-collapse):not(.mode-btn):not(.avatar):not(.appearance-toggle):hover,
+body.ui-chaos .cta-btn:not(:disabled):hover,
+body.ui-chaos .form-btn:not(:disabled):hover,
+body.ui-chaos .pill-btn:not(:disabled):hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hover);
+}
+
+body.ui-chaos button:not(:disabled):not(.nav-item):not(.nav-chev):not(.rail-collapse):not(.mode-btn):not(.avatar):not(.appearance-toggle):active,
+body.ui-chaos .cta-btn:not(:disabled):active,
+body.ui-chaos .form-btn:not(:disabled):active,
+body.ui-chaos .pill-btn:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0a0a0a;
+}
+
+/* Primary actions carry the accent rather than a gradient wash. */
+body.ui-chaos .cta-btn,
+body.ui-chaos .v2-fab {
+  background: #0a0a0a;
+  color: #c8ff00;
+  border: 2px solid #0a0a0a;
+  box-shadow: var(--shadow-card);
+}
+
+/* ─── Chrome ─── */
+body.ui-chaos .topbar {
+  background: #0a0a0a;
+  border-bottom: 2px solid #0a0a0a;
+  padding: 12px 20px;
+  gap: 16px;
+}
+
+body.ui-chaos .topbar .field-label,
+body.ui-chaos .topbar .crumb {
+  color: #c8ff00;
+}
+
+/* ─── Topbar in Chaos: square everything, thick borders, no pill wash ─── */
+
+/* Client logo divider — the Zen version fades in with alpha; on the black
+   Chaos bar that reads as a smudge. Use a solid lime hairline instead. */
+body.ui-chaos .topbar-client-logo {
+  border-left: 2px solid #c8ff00;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+}
+
+/* Global search — from soft pill to squared card matching the rest of Chaos. */
+body.ui-chaos .topbar-search {
+  border: 2px solid #c8ff00;
+  border-radius: 0;
+  background: #ffffff;
+  padding: 4px 10px;
+  box-shadow: 3px 3px 0 #c8ff00;
+}
+body.ui-chaos .topbar-search:focus-within {
+  border-color: #ff2e88;
+  box-shadow: 3px 3px 0 #ff2e88;
+  background: #ffffff;
+}
+body.ui-chaos .topbar-search svg {
+  color: #0a0a0a;
+}
+body.ui-chaos .topbar-search-input {
+  color: #0a0a0a;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+}
+body.ui-chaos .topbar-search-input::placeholder {
+  color: #55534a;
+}
+
+/* Mode / theme / chaos-toggle buttons — square blocks with an offset shadow,
+   lime border on the black bar. */
+body.ui-chaos .topbar .mode-btn {
+  background: #0a0a0a;
+  border: 2px solid #c8ff00;
+  border-radius: 0;
+  color: #c8ff00;
+  width: 36px;
+  height: 36px;
+}
+body.ui-chaos .topbar .mode-btn:hover {
+  background: #c8ff00;
+  color: #0a0a0a;
+  border-color: #c8ff00;
+}
+body.ui-chaos .topbar .mode-btn.is-on {
+  background: #ff2e88;
+  color: #0a0a0a;
+  border-color: #ff2e88;
+}
+
+/* Avatar — from circle initials to a squared badge. */
+body.ui-chaos .topbar .avatar {
+  border-radius: 0;
+  background: #c8ff00;
+  color: #0a0a0a;
+  border: 2px solid #c8ff00;
+  width: 36px;
+  height: 36px;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+}
+body.ui-chaos .topbar .avatar:hover {
+  box-shadow: 3px 3px 0 #ff2e88;
+}
+body.ui-chaos .topbar .avatar-img,
+body.ui-chaos .topbar .pm-avatar-img {
+  border-radius: 0;
+}
+
+/* Appearance rail collapse button — sits in the topbar, needs to match. */
+body.ui-chaos .topbar .appearance-toggle {
+  background: #0a0a0a;
+  color: #c8ff00;
+  border: 2px solid #c8ff00;
+  border-radius: 0;
+}
+body.ui-chaos .topbar .appearance-toggle:hover {
+  background: #c8ff00;
+  color: #0a0a0a;
+}
+
+/* Brand text on the black bar — bold Anton to match Chaos display. */
+body.ui-chaos .topbar .brand-text {
+  font-family: 'Anton', sans-serif;
+  letter-spacing: 1px;
+}
+
+/* Font-family picker in the appearance rail. Zen keeps the panel/text token
+   pair balanced; Chaos scopes `--text` to white inside the topbar so labels
+   read on the black bar — but this puts white text on the picker's own white
+   background. Override: squared white pill with INK text, matching the
+   Chaos search field's treatment. */
+body.ui-chaos .topbar .font-pick {
+  background: #ffffff;
+  color: #0a0a0a;
+  border: 2px solid #c8ff00;
+  border-radius: 0;
+  font-family: 'Space Mono', monospace;
+  height: 36px;
+}
+body.ui-chaos .topbar .font-pick:hover,
+body.ui-chaos .topbar .font-pick:focus {
+  border-color: #ff2e88;
+}
+/* The dropdown popover itself is chrome-rendered on an OS-provided surface.
+   Force black-on-white so the list of font names is always readable. */
+body.ui-chaos .topbar .font-pick option {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+/* Accent swatches (violet/mint/etc.) — the chaos palette overrides the swatch
+   gradients, so make the container square + bordered to match the language. */
+body.ui-chaos .topbar .accent-pick .swatch {
+  border-radius: 0;
+  border: 2px solid #c8ff00;
+}
+body.ui-chaos .topbar .accent-pick .swatch.on {
+  border-color: #ff2e88;
+  box-shadow: 2px 2px 0 #0a0a0a;
+}
+
+body.ui-chaos .sidebar,
+body.ui-chaos .sidebar-wrap {
+  background: #f7f4ea;
+  border-right: 2px solid #0a0a0a;
+}
+
+/* Active nav item — was black bg + lime text, which needed multiple
+   colour overrides on every child span to beat the classic `--text` cascade.
+   Swap the palette: solid LIME background with a thick black border and
+   INK text. That way children inherit the default Chaos ink colour and
+   there's nothing to fight. */
+body.ui-chaos .nav-item.active,
+body.ui-chaos .nav-item[aria-current='page'] {
+  background: #c8ff00;
+  color: #0a0a0a;
+  border-left-color: #0a0a0a;
+  box-shadow: inset 0 0 0 2px #0a0a0a;
+}
+
+/* Hover — pink accent instead of lime so the active vs hover states read as
+   different. Ink text still works because the pink is bright. */
+body.ui-chaos .nav-item:not(.active):hover {
+  background: #ff2e88;
+  color: #0a0a0a;
+}
+
+/* ─── Surfaces that carry the sticker look ─── */
+body.ui-chaos .g-card,
+body.ui-chaos .glass-card,
+body.ui-chaos .v2-card-item,
+body.ui-chaos .v2-hero-card,
+body.ui-chaos .v2-bento-card,
+body.ui-chaos .salary-card,
+body.ui-chaos .db-stat,
+body.ui-chaos .db-action,
+body.ui-chaos .report-table,
+body.ui-chaos .v2-modal {
+  background: #f7f4ea;
+  border: 2px solid #0a0a0a;
+  box-shadow: var(--shadow-card);
+}
+
+/* Tables read as printout: black header band, ruled rows. */
+body.ui-chaos thead th {
+  background: #0a0a0a;
+  color: #c8ff00;
+}
+
+/* Inputs are framed, not filled. */
+body.ui-chaos .form-control,
+body.ui-chaos input,
+body.ui-chaos select,
+body.ui-chaos textarea {
+  background: #ffffff;
+  border: 2px solid #0a0a0a;
+  color: #0a0a0a;
+}
+
+body.ui-chaos .form-control:focus,
+body.ui-chaos input:focus,
+body.ui-chaos select:focus,
+body.ui-chaos textarea:focus {
+  outline: 3px solid #ff2e88;
+  outline-offset: 1px;
+}
+
+body.ui-chaos :focus-visible {
+  outline: 3px solid #ff2e88;
+  outline-offset: 2px;
+}
+
+/* The brand lockup sits on a cream ground here, so it takes the light-theme
+   treatment: true maroon waige, Electric Blue "Pay" (guidelines p.4-5, 11). */
+body.ui-chaos .brand-logo-pay {
+  color: var(--brand-blue);
+}
+
+body.ui-chaos .brand-waige {
+  color: var(--brand-maroon);
+}
+
+/* The top bar is black, so the lockup there needs the knockout instead. */
+body.ui-chaos .topbar .brand-logo-pay {
+  color: #ffffff;
+}
+
+body.ui-chaos .topbar .brand-waige {
+  color: #ffffff;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Readability fixes for text that inherits classic tokens
+   ─────────────────────────────────────────────────────────────
+   Many components render small labels or emphasised text with
+   `color: var(--mint)` or `color: var(--muted)`. In the classic
+   palette these are readable on the dark ground. In Chaos:
+     --mint  → #c8ff00 (lime) — vanishes on the cream card
+     --muted → #55534a (dark grey) — vanishes on the black topbar
+   Rather than rewire every component, remap those tokens back to
+   ink where they need to sit on a cream surface, and to lime
+   where they need to sit on the black chrome. */
+
+/* Amount/emphasis text that classic pages colour with mint should
+   sit as ink here — cards, tables, glass-card tags all show it on
+   cream. */
+body.ui-chaos .glass-card-tag,
+body.ui-chaos .report-table td[style*='mint'],
+body.ui-chaos .rt-amount,
+body.ui-chaos .fdz-text,
+body.ui-chaos .fdz-file,
+body.ui-chaos .dc-row-amount,
+body.ui-chaos .dc-new-btn,
+body.ui-chaos .db-todo-status,
+body.ui-chaos .pm-name {
+  color: #0a0a0a;
+}
+
+/* Text sitting on the black topbar. `--text` and `--muted` both
+   resolve to ink in Chaos, which then disappears against black.
+   Force them to the lime accent so labels stay legible. */
+body.ui-chaos .topbar,
+body.ui-chaos .topbar * {
+  --text: #ffffff;
+  --muted: #c8ff00;
+}
+body.ui-chaos .topbar .topbar-search-input {
+  color: #0a0a0a; /* the input itself sits on white, so ink is right */
+}
+body.ui-chaos .topbar .topbar-search-input::placeholder {
+  color: #55534a;
+}
+
+/* Profile menu opens beneath the topbar on a cream card. Reset text
+   to ink so it doesn't inherit the lime from the topbar override. */
+body.ui-chaos .profile-menu,
+body.ui-chaos .profile-menu * {
+  --text: #0a0a0a;
+  --muted: #55534a;
+  color: #0a0a0a;
+}
+body.ui-chaos .profile-menu .pm-empid,
+body.ui-chaos .profile-menu .pm-meta-label {
+  color: #55534a;
+}
+
+/* Sidebar labels — active bg is now solid LIME (see rule above), hover is
+   PINK. Both are bright, so text stays INK. Force children to inherit that
+   so they can't get overridden by `.nav-label { color: var(--muted) }` or
+   `.nav-item.active .nav-label { color: var(--text) }` from Sidebar.css. */
+body.ui-chaos .sidebar .nav-item:not(.active):hover,
+body.ui-chaos .sidebar .nav-item:not(.active):hover .nav-label,
+body.ui-chaos .sidebar .nav-item:not(.active):hover .nav-icon,
+body.ui-chaos .sidebar .nav-item:not(.active):hover .nav-chev {
+  color: #0a0a0a !important;
+}
+body.ui-chaos .sidebar .nav-item.active,
+body.ui-chaos .sidebar .nav-item.active .nav-label,
+body.ui-chaos .sidebar .nav-item.active .nav-icon,
+body.ui-chaos .sidebar .nav-item.active .nav-chev,
+body.ui-chaos .sidebar .nav-item[aria-current='page'],
+body.ui-chaos .sidebar .nav-item[aria-current='page'] .nav-label,
+body.ui-chaos .sidebar .nav-item[aria-current='page'] .nav-icon,
+body.ui-chaos .sidebar .nav-item[aria-current='page'] .nav-chev {
+  color: #0a0a0a !important;
+}
+
+/* Form inputs — Chaos body font is Bricolage Grotesque which is wider than
+   Manrope, and the 2px border rule adds a total 4px of horizontal chrome to
+   every input. Dial down the base input size so form values don't clip the
+   right edge of 3-column or 5-column form rows (e.g. Leave Request). */
+body.ui-chaos .form-control,
+body.ui-chaos input,
+body.ui-chaos select,
+body.ui-chaos textarea {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+/* Leave Request specifically packs 5 form columns in one row. Space Mono
+   labels + Bricolage inputs need the columns to breathe: allow labels to
+   wrap onto two lines and cap the input padding tighter than the default. */
+body.ui-chaos .leave-request .lr-cols-5 {
+  gap: 10px;
+}
+body.ui-chaos .leave-request .form-label {
+  font-size: 10px;
+  letter-spacing: 0.4px;
+}
+
+/* Anniversary year pill on the dashboard uses `#8a6a00` in light
+   mode. Chaos doesn't switch that off, so the dark-mustard on the
+   amber pill is fine — but the pulse ring is drawn from `--amber`
+   which resolves to #ff5c00 in Chaos and dominates. Keep the ring
+   subtle so the year number itself stays visible. */
+body.ui-chaos .db-anniv-year {
+  color: #0a0a0a;
+  background: #c8ff00;
+  border: 2px solid #0a0a0a;
+  animation: none;
+}
+body.ui-chaos .db-anniv-year-sup {
+  color: #0a0a0a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ui-chaos button:hover,
+  body.ui-chaos button:active {
+    transform: none;
+  }
+}
+
+/* The default rail is a frosted translucent panel; Chaos uses a flat opaque
+   fill, so the blur behind it would only cost paint work for no visible
+   effect. */
+body.ui-chaos .sidebar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Selects declare `color-scheme: dark` on the element (see FormField.css), and
+   an element-level declaration beats the `light` set on body.ui-chaos — so
+   without this the native popups open dark inside a cream skin. */
+body.ui-chaos select,
+body.ui-chaos .form-control,
+body.ui-chaos .form-select,
+body.ui-chaos .font-pick {
+  color-scheme: light;
+}
+
+body.ui-chaos select option,
+body.ui-chaos .form-control option,
+body.ui-chaos .form-select option {
+  background: #ffffff;
+  color: #0a0a0a;
+}

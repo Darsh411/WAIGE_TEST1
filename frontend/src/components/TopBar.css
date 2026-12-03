@@ -1,0 +1,586 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--faint);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Client logo — a dummy mark at public/client-logo.svg until the client's
+   own asset arrives; replacing that file is all a real logo needs. */
+.topbar-client-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+  border-left: 1px solid var(--faint);
+  padding-left: 12px;
+  object-fit: contain;
+}
+
+/* Global search — sits centered between the brand block and the right rail.
+   Grows to fill available width, capped so it doesn't cover the whole bar. */
+.topbar-search {
+  flex: 1;
+  max-width: 520px;
+  min-width: 200px;
+  margin: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--faint);
+  border-radius: 999px;
+  /* Layered over the page ground rather than tinted with it. --panel-2 is a
+     ~6%-alpha wash, so the old 55% of it left the field barely distinguishable
+     from the bar behind it; the field needs to read as an input. */
+  background:
+    linear-gradient(var(--panel-2), var(--panel-2)),
+    var(--ink);
+  transition: border-color 0.2s, background 0.2s;
+}
+.topbar-search:focus-within {
+  border-color: color-mix(in srgb, var(--violet) 45%, transparent);
+  background:
+    linear-gradient(var(--panel), var(--panel)),
+    var(--ink);
+}
+.topbar-search svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.topbar-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm, 13px);
+}
+.topbar-search-input::placeholder {
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .topbar-search {
+    display: none;
+  }
+  .topbar-client-logo {
+    display: none;
+  }
+}
+
+.brand-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ─── Appearance & accessibility rail ───
+ *
+ * The font picker, accent swatches, text-size cycler and light/dark toggle sit
+ * in a rail that slides open from the «/» control — the same collapse gesture
+ * as the sidebar. Collapsed by default, so the bar is just the toggle and the
+ * avatar until someone wants to change something.
+ */
+
+.appearance-rail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.appearance-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Collapsed: clipped to nothing. max-width animates where `width: auto`
+     cannot; 520px comfortably exceeds the controls' natural width. */
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition:
+    max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.22s ease,
+    transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.appearance-rail.open .appearance-tools {
+  max-width: 520px;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.appearance-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--faint);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.appearance-toggle:hover {
+  color: var(--text);
+  border-color: var(--mint);
+}
+
+.appearance-rail.open .appearance-toggle {
+  color: var(--text);
+  border-color: var(--mint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appearance-tools {
+    transition: none;
+  }
+}
+
+/* ─── Font picker ─── */
+
+.font-pick {
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: 9px;
+  height: 38px;
+  padding: 0 10px;
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color var(--ease-fast);
+  max-width: 170px;
+  /* Follows the theme, like every other select; the options below are themed
+     as a matched pair. See styles/shared.css. */
+  color-scheme: dark;
+}
+
+.font-pick:hover,
+.font-pick:focus {
+  border-color: var(--mint);
+}
+
+/* The picker must not shrink while the rail slides open. */
+.appearance-tools .font-pick {
+  flex-shrink: 0;
+}
+
+body.light .font-pick {
+  color-scheme: light;
+}
+
+/* Background and colour are set together: leaving either to the platform is
+   what produced the white-on-white popup this used to work around. */
+.font-pick option {
+  background: var(--ink);
+  color: var(--text);
+}
+
+body.light .font-pick option {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+/* ─── Accent swatches ─── */
+
+.accent-pick {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.swatch:hover {
+  transform: scale(1.18);
+}
+
+.swatch.on {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 3.5px var(--muted-surface);
+}
+
+.swatch.s-zen {
+  background: linear-gradient(135deg, #a78bfa, #5eead4);
+}
+.swatch.s-ocean {
+  background: linear-gradient(135deg, #60a5fa, #34d399);
+}
+.swatch.s-saffron {
+  background: linear-gradient(135deg, #fb923c, #fbbf24);
+}
+.swatch.s-gold {
+  background: linear-gradient(135deg, #f0c96c, #c98a4b);
+}
+.swatch.s-maroon {
+  background: linear-gradient(135deg, #880015, #e0a458);
+}
+
+/* ─── Mode / size buttons ─── */
+
+.mode-btn {
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 15px;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--ease-fast);
+}
+
+.mode-btn:hover {
+  border-color: var(--mint);
+}
+
+/* Active/on state — used by the Chaos toggle when it's currently on so the
+   user can tell it's enabled without opening a menu. */
+.mode-btn.is-on {
+  color: var(--violet);
+  border-color: color-mix(in srgb, var(--violet) 50%, transparent);
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+}
+.mode-btn.is-on:hover {
+  border-color: var(--violet);
+}
+
+/* ─── Avatar & profile menu ─── */
+
+.avatar-wrap {
+  position: relative;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gradient-accent);
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 12px;
+  border: none;
+  cursor: pointer;
+  transition: box-shadow var(--ease-fast);
+  overflow: hidden;
+  padding: 0;
+}
+/* When the profile-image API returns a URL, we render an <img>; strip the
+   gradient background so the photo isn't tinted, and cover the circle. */
+.avatar-img,
+.pm-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+.avatar:has(.avatar-img) {
+  background: transparent;
+}
+
+.avatar:hover {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--violet);
+}
+
+/* Profile dropdown menu */
+
+.profile-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 240px;
+  background: var(--drawer);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  padding: 6px 0;
+  animation: menu-in 0.15s ease-out;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pm-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.pm-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gradient-accent);
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.pm-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pm-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.pm-empid {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-divider {
+  height: 1px;
+  background: var(--faint);
+  margin: 2px 0;
+}
+
+.pm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: var(--fs-base);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--ease-fast);
+}
+
+.pm-item:hover {
+  background: var(--panel-2);
+}
+
+.pm-info {
+  cursor: default;
+}
+
+.pm-info:hover {
+  background: none;
+}
+
+.pm-icon {
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.pm-meta-label {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.pm-meta-value {
+  font-size: var(--fs-sm);
+  margin-top: 2px;
+}
+
+.pm-signout {
+  color: var(--rose);
+}
+
+.pm-signout .pm-icon {
+  color: var(--rose);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .font-pick {
+    max-width: 110px;
+    font-size: 10px;
+  }
+
+  .accent-pick {
+    gap: 5px;
+  }
+
+  .swatch {
+    width: 15px;
+    height: 15px;
+  }
+
+  .appearance-rail,
+  .appearance-tools {
+    gap: 8px;
+  }
+}
+
+/* Too narrow to slide the font picker in alongside everything else. */
+@media (max-width: 560px) {
+  .font-pick {
+    display: none;
+  }
+}
+
+/* ─── Global page search results ─── */
+
+/* The bar is a rounded pill; the list hangs beneath it. `position: relative`
+   is set here rather than on .topbar-search's base rule so the anchoring lives
+   next to what it anchors. */
+.topbar-search {
+  position: relative;
+}
+
+.topbar-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg, 14px);
+  /* Opaque: this floats over page content, and --panel is a ~3.5%-alpha wash,
+     so on its own the text underneath read straight through the suggestions.
+     Layered over the page ground rather than tinted with it. */
+  background:
+    linear-gradient(var(--panel-2), var(--panel-2)),
+    var(--ink);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.28));
+}
+
+.topbar-search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  transition: background var(--ease-fast, 0.15s ease);
+}
+
+/* Keyboard and pointer share one highlight: ArrowUp/Down moves `.active`, and
+   hover sets the same index, so there is never a second competing highlight. */
+.topbar-search-result.active {
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+}
+
+.topbar-search-result-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--violet);
+}
+
+.topbar-search-result-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.topbar-search-result-label {
+  font-size: var(--fs-sm, 13px);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The breadcrumb is what separates same-named leaves under different groups
+   (e.g. two Regularization screens), so it stays visible, just quieter. */
+.topbar-search-result-trail {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-search-empty {
+  padding: 12px 14px;
+  font-size: var(--fs-sm, 13px);
+  color: var(--muted);
+}

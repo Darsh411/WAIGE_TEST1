@@ -1,0 +1,523 @@
+/* ═══════════════════════════════════════════════════════════
+   Declare Investments — Modern Accordion Layout
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Employee info strip ─── */
+
+.di-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  margin-bottom: var(--sp-xl);
+}
+
+.di-strip-item {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border-right: 1px solid var(--faint);
+  min-width: 120px;
+}
+
+.di-strip-item:last-child {
+  border-right: none;
+}
+
+.di-strip-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.di-strip-value {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.di-strip-input {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  width: 80px;
+  outline: none;
+  transition: border-color var(--ease-fast);
+}
+
+.di-strip-input:focus {
+  border-color: var(--violet);
+}
+
+/* ─── Accordion ─── */
+
+.di-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--sp-xl);
+}
+
+.di-panel {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: border-color var(--ease-fast);
+}
+
+.di-panel--open {
+  border-color: color-mix(in srgb, var(--violet) 30%, var(--faint));
+}
+
+.di-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-align: left;
+  transition: background var(--ease-fast);
+}
+
+.di-panel-header:hover {
+  background: var(--panel);
+}
+
+.di-panel-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.di-panel-title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  flex: 1;
+}
+
+.di-panel-summary {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.di-panel-chevron {
+  font-size: 18px;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.di-panel-chevron.open {
+  transform: rotate(90deg);
+}
+
+.di-panel-body {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--faint);
+  animation: di-slide 0.2s ease-out;
+}
+
+@keyframes di-slide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Rent payment cards ─── */
+
+.di-rent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.di-rent-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.di-rent-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--faint);
+}
+
+.di-rent-num {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+
+.di-remove-btn {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--rose);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--ease-fast);
+}
+
+.di-remove-btn:hover {
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+}
+
+.di-rent-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 16px;
+}
+
+/* ─── Deduction list (80C, Other, Income) ─── */
+
+.di-deductions {
+  padding-top: 12px;
+}
+
+.di-ded-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.di-ded-h-name {
+  flex: 1;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.di-ded-h-limit {
+  width: 110px;
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.di-ded-h-amount {
+  width: 140px;
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.di-ded-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--faint) 50%, transparent);
+  transition: background var(--ease-fast);
+}
+
+.di-ded-row:last-child {
+  border-bottom: none;
+}
+
+.di-ded-row:hover {
+  background: var(--panel);
+}
+
+.di-ded-row--filled {
+  background: color-mix(in srgb, var(--mint) 4%, transparent);
+}
+
+.di-ded-row--filled:hover {
+  background: color-mix(in srgb, var(--mint) 8%, transparent);
+}
+
+.di-ded-name {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.di-ded-limit {
+  width: 110px;
+  text-align: right;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.di-ded-input {
+  width: 140px !important;
+  min-width: 140px !important;
+  text-align: right;
+  padding: 7px 10px !important;
+  font-size: var(--fs-sm) !important;
+  flex-shrink: 0;
+}
+
+/* ─── Property form grids ─── */
+
+.di-prop-form {
+  padding-top: 16px;
+}
+
+.di-prop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* ─── Tax calculator ─── */
+
+.di-tax-calc {
+  padding-top: 12px;
+}
+
+.di-tax-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.di-tax-h-name {
+  flex: 1;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.di-tax-h-col {
+  width: 160px;
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.di-tax-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--faint) 50%, transparent);
+  transition: background var(--ease-fast);
+}
+
+.di-tax-row:last-child {
+  border-bottom: none;
+}
+
+.di-tax-row:hover {
+  background: var(--panel);
+}
+
+.di-tax-row--total {
+  background: var(--panel);
+  border-bottom: none;
+}
+
+.di-tax-row--total .di-tax-name {
+  font-weight: 700;
+}
+
+.di-tax-name {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.di-tax-val {
+  width: 160px;
+  text-align: right;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.di-tax-val--highlight {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+/* ─── Shared field ─── */
+
+.di-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ─── Info box ─── */
+
+.di-info-box {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  line-height: 1.7;
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+/* ─── Regime section ─── */
+
+.di-regime-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.di-field-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.di-sm-select {
+  width: 120px;
+}
+
+.di-sm-field {
+  min-width: 160px;
+}
+
+/* Regime toggle — feedback: the New/Old choice needs to be much more
+   explicit. Bigger targets, split-fill background, obvious active state. */
+.di-regime-row {
+  display: flex;
+  gap: 12px;
+}
+
+.di-regime-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 18px 32px;
+  min-width: 200px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--faint);
+  background: var(--panel);
+  transition:
+    border-color var(--ease-fast),
+    color var(--ease-fast),
+    background var(--ease-fast),
+    transform var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.di-regime-option:hover {
+  border-color: var(--violet);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.di-regime-option.active {
+  color: var(--text);
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  box-shadow: 0 4px 14px rgba(94, 234, 212, 0.22);
+}
+
+.di-regime-option input[type='radio'] {
+  accent-color: var(--mint);
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 900px) {
+  .di-rent-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .di-prop-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .di-strip {
+    flex-wrap: wrap;
+  }
+
+  .di-strip-item {
+    border-bottom: 1px solid var(--faint);
+  }
+}
+
+@media (max-width: 600px) {
+  .di-rent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .di-prop-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .di-ded-row {
+    flex-wrap: wrap;
+  }
+
+  .di-ded-limit,
+  .di-ded-input {
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left;
+  }
+
+  .di-tax-row {
+    flex-wrap: wrap;
+  }
+
+  .di-tax-val {
+    width: auto;
+    flex: 1;
+  }
+}

@@ -1,0 +1,136 @@
+.standard-hours {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.standard-hours .view-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: var(--sp-xl);
+}
+
+.standard-hours .view-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* ─── Card ─── */
+
+.sh-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: visible;
+}
+
+.sh-card-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--faint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Shift assigned for the selected attendance date (API §6.11). */
+.sh-shift-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--faint);
+  background: var(--panel-2);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sh-card-body {
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── Form rows ─── */
+
+.sh-row {
+  display: grid;
+  gap: 16px;
+}
+
+.sh-cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ─── Actions ─── */
+
+.sh-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.sh-action {
+  padding: 14px 18px;
+}
+
+.sh-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* ─── Status ─── */
+
+.sh-status {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  border: 1px solid;
+}
+
+.sh-status-success {
+  color: var(--mint);
+  border-color: color-mix(in srgb, var(--mint) 35%, transparent);
+  background: color-mix(in srgb, var(--mint) 10%, transparent);
+}
+
+.sh-status-error {
+  color: var(--rose);
+  border-color: color-mix(in srgb, var(--rose) 35%, transparent);
+  background: color-mix(in srgb, var(--rose) 10%, transparent);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .sh-cols-3 {
+    grid-template-columns: 1fr;
+  }
+  .sh-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Attendance calendar, below the punch card ─── */
+
+.sh-calendar {
+  margin-top: var(--sp-xl);
+}

@@ -1,0 +1,268 @@
+/* ═══════════════════════════════════════════════════════════
+   Claim Reimbursement — Modern Card Layout
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Summary stat cards ─── */
+
+.cr-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: var(--sp-xl);
+}
+
+.cr-stat {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: var(--sp-lg);
+  border-left: 3px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: box-shadow var(--ease-normal);
+}
+
+.cr-stat:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.cr-stat--violet { border-left-color: var(--violet); }
+.cr-stat--mint   { border-left-color: var(--mint); }
+.cr-stat--amber  { border-left-color: var(--amber); }
+.cr-stat--rose   { border-left-color: var(--rose); }
+
+.cr-stat-value {
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.cr-stat--violet .cr-stat-value { color: var(--violet); }
+.cr-stat--mint   .cr-stat-value { color: var(--mint); }
+.cr-stat--amber  .cr-stat-value { color: var(--amber); }
+.cr-stat--rose   .cr-stat-value { color: var(--rose); }
+
+.cr-stat-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── Component cards ─── */
+
+.cr-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cr-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: border-color var(--ease-fast);
+}
+
+.cr-card:hover {
+  border-color: color-mix(in srgb, var(--violet) 30%, var(--faint));
+}
+
+.cr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--faint);
+  background: var(--panel);
+}
+
+.cr-card-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.cr-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.cr-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border-right: 1px solid color-mix(in srgb, var(--faint) 50%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--faint) 50%, transparent);
+  transition: background var(--ease-fast);
+}
+
+.cr-cell:hover {
+  background: var(--panel);
+}
+
+.cr-cell:nth-child(4n) {
+  border-right: none;
+}
+
+.cr-cell:nth-last-child(-n+3),
+.cr-cell:last-child {
+  border-bottom: none;
+}
+
+.cr-cell--highlight {
+  background: color-mix(in srgb, var(--mint) 4%, transparent);
+}
+
+.cr-cell--highlight:hover {
+  background: color-mix(in srgb, var(--mint) 8%, transparent);
+}
+
+.cr-cell-label {
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cr-cell-value {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.cr-cell-mint {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+/* ─── Claim form (inside modal) ─── */
+
+.cr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.cr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cr-field-wide {
+  grid-column: span 2;
+}
+
+.cr-file-label {
+  display: block;
+  cursor: pointer;
+}
+
+.cr-file-input {
+  display: none;
+}
+
+.cr-file-display {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  transition: border-color var(--ease-fast);
+}
+
+.cr-file-label:hover .cr-file-display {
+  border-color: var(--violet);
+}
+
+.cr-file-attached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px 8px 13px;
+}
+
+.cr-file-name {
+  font-size: var(--fs-sm);
+  color: var(--mint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.cr-file-remove {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color var(--ease-fast), border-color var(--ease-fast);
+}
+
+.cr-file-remove:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .cr-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cr-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cr-cell:nth-child(4n) {
+    border-right: 1px solid color-mix(in srgb, var(--faint) 50%, transparent);
+  }
+
+  .cr-cell:nth-child(2n) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cr-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cr-field-wide {
+    grid-column: span 1;
+  }
+
+  .cr-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cr-cell {
+    border-right: none;
+  }
+}

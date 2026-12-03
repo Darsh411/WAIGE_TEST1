@@ -1,0 +1,70 @@
+.myreq-page {
+  animation: myreq-fade-in 0.4s ease-out;
+}
+
+@keyframes myreq-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.myreq-form-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.myreq-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px 24px;
+}
+
+.myreq-field-full {
+  grid-column: 1 / -1;
+}
+
+
+
+@media (max-width: 1100px) {
+  .myreq-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .myreq-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Submission feedback from POST /v1/execute — the API's own message. */
+.myreq-submit-msg {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.myreq-submit-msg--error {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.myreq-submit-msg--ok {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 30%, transparent);
+}

@@ -1,0 +1,2414 @@
+/* ═══════════ Dashboard ═══════════ */
+.db {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stagger-1,
+.stagger-2,
+.stagger-3,
+.stagger-4,
+.stagger-5,
+.stagger-6 {
+  animation: db-up 0.65s ease-out both;
+}
+.stagger-1 {
+  animation-delay: 0.03s;
+}
+.stagger-2 {
+  animation-delay: 0.1s;
+}
+.stagger-3 {
+  animation-delay: 0.18s;
+}
+.stagger-4 {
+  animation-delay: 0.28s;
+}
+.stagger-5 {
+  animation-delay: 0.38s;
+}
+.stagger-6 {
+  animation-delay: 0.48s;
+}
+@keyframes db-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Greeting banner ── */
+.db-greeting {
+  padding: 24px 28px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(167, 139, 250, 0.12),
+    rgba(94, 234, 212, 0.08),
+    rgba(56, 189, 248, 0.06)
+  );
+  border: 1px solid rgba(167, 139, 250, 0.15);
+}
+/* The drifting gradient runs on `transform`, not `background-position`:
+   background-position is painted on the main thread every frame, and on a
+   full-bleed layer that repaint was a measurable source of homepage lag.
+   The layer is oversized and slid instead, which the compositor does on the
+   GPU. `inset: -50%` gives it room to travel without exposing an edge. */
+.db-greeting-bg {
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    135deg,
+    rgba(167, 139, 250, 0.1),
+    rgba(244, 114, 182, 0.06),
+    rgba(94, 234, 212, 0.08)
+  );
+  will-change: transform;
+  animation: bg-flow 8s ease-in-out infinite;
+}
+@keyframes bg-flow {
+  0%,
+  100% {
+    transform: translate3d(-8%, 0, 0);
+  }
+  50% {
+    transform: translate3d(8%, 0, 0);
+  }
+}
+.db-greeting-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+.db-greeting h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* Static icon beside the greeting — was the animated `.wave` when the leading
+   glyph was a 👋 emoji. Now that it's a Lucide sparkle, sit still and just
+   inherit the accent colour so it reads as part of the heading. */
+.db-greeting h2 .greeting-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--violet, #a78bfa);
+}
+.db-greeting p {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.db-holiday {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--amber);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(251, 146, 60, 0.08));
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+/* ── Emergency alert ── */
+.db-alert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  border-left: 4px solid var(--rose);
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.14), rgba(251, 113, 133, 0.04));
+}
+.db-alert-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+  animation: pip-blink 1.6s ease-in-out infinite;
+}
+.db-alert-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.db-alert-title {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--rose);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.db-alert-msg {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.db-alert-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 113, 133, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.db-alert-close:hover {
+  background: var(--rose);
+  color: #fff;
+}
+.db-greeting-emoji {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 48px;
+  opacity: 0.7;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-50%) translateX(0);
+  }
+  50% {
+    transform: translateY(-55%) translateX(4px);
+  }
+}
+
+/* ─── Weather (right side of greeting) ─── */
+.db-greeting-weather {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.db-weather-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.db-weather-icon {
+  font-size: 36px;
+  line-height: 1;
+}
+.db-weather-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.db-weather-temp {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.db-weather-temp small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.db-weather-city {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.db-weather-forecast {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+.db-weather-days {
+  display: flex;
+  gap: 14px;
+}
+.db-weather-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.db-weather-day-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.db-weather-day-range {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .db-greeting {
+    flex-wrap: wrap;
+  }
+  .db-greeting-weather {
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .db-weather-forecast {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    padding-left: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .db-greeting-weather {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .db-weather-forecast {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+
+/* ── Ticker ── */
+.db-ticker {
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 10px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(167, 139, 250, 0.1),
+    rgba(56, 189, 248, 0.08),
+    rgba(94, 234, 212, 0.1)
+  );
+  border: 1px solid rgba(167, 139, 250, 0.12);
+  position: relative;
+}
+.db-ticker::before,
+.db-ticker::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  z-index: 2;
+  pointer-events: none;
+}
+.db-ticker::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--ink), transparent);
+}
+.db-ticker::after {
+  right: 0;
+  background: linear-gradient(-90deg, var(--ink), transparent);
+}
+.db-ticker-track {
+  display: flex;
+  white-space: nowrap;
+  /* Promote to its own layer. It already animates `transform`, but without
+     this hint a wide text run can stay on the main thread and repaint every
+     frame for the full 45s loop. */
+  will-change: transform;
+  animation: ticker 45s linear infinite;
+}
+.db-ticker-track:hover {
+  animation-play-state: paused;
+}
+.db-ticker-text {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  padding: 0 28px;
+  font-weight: 500;
+}
+@keyframes ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Quick actions ── */
+.db-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.db-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+  border: 1px solid var(--faint);
+  background: rgba(255, 255, 255, 0.02);
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.db-action::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: 16px;
+}
+.db-action:nth-child(1)::before {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(167, 139, 250, 0.03));
+}
+.db-action:nth-child(2)::before {
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.15), rgba(94, 234, 212, 0.03));
+}
+.db-action:nth-child(3)::before {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.15), rgba(251, 113, 133, 0.03));
+}
+.db-action:nth-child(4)::before {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(56, 189, 248, 0.03));
+}
+.db-action:hover::before {
+  opacity: 1;
+}
+.db-action:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.db-action-icon {
+  font-size: 28px;
+  position: relative;
+  z-index: 1;
+}
+.db-action-label {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Pay hero ── */
+.db-pay {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  min-height: 190px;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+}
+/* Static wrapper so the ::after glow below keeps its own coordinate space —
+   only the ::before layer inside it moves. */
+.db-pay-bg {
+  position: absolute;
+  inset: 0;
+}
+/* The drifting colour wash. Same reasoning as .db-greeting-bg: an oversized
+   layer slid with transform (GPU-composited) rather than a background-position
+   animation, which repaints the whole surface on the main thread every frame. */
+.db-pay-bg::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    135deg,
+    rgba(167, 139, 250, 0.2) 0%,
+    rgba(244, 114, 182, 0.1) 25%,
+    rgba(56, 189, 248, 0.08) 50%,
+    rgba(94, 234, 212, 0.12) 75%,
+    rgba(251, 191, 36, 0.06) 100%
+  );
+  will-change: transform;
+  animation: pay-gradient 8s ease-in-out infinite;
+}
+@keyframes pay-gradient {
+  0%,
+  100% {
+    transform: translate3d(-6%, -6%, 0);
+  }
+  25% {
+    transform: translate3d(0, 6%, 0);
+  }
+  50% {
+    transform: translate3d(6%, 6%, 0);
+  }
+  75% {
+    transform: translate3d(0, -6%, 0);
+  }
+}
+.db-pay-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 350px 250px at 5% 90%, rgba(167, 139, 250, 0.25), transparent),
+    radial-gradient(ellipse 300px 300px at 90% 10%, rgba(94, 234, 212, 0.15), transparent),
+    radial-gradient(ellipse 200px 200px at 50% 50%, rgba(244, 114, 182, 0.08), transparent);
+  animation: glow-drift 10s ease-in-out infinite alternate;
+}
+@keyframes glow-drift {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.db-pay-content {
+  flex: 1;
+  padding: 30px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.db-label {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.db-pay-amount {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5vw, 56px);
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.db-rupee {
+  background: linear-gradient(135deg, var(--violet), var(--pink), var(--mint));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+/* Fixed-width slot so the masked dots and the real number occupy the same
+   space — toggling the eye never shifts the number or the eye button.
+
+   Each masked dot now occupies exactly one digit cell, so the mask is the
+   digit count and the number is that plus its separators — the number is
+   always the wider of the two, and reserving it fits both. The eye therefore
+   sits just past the number with no reserved gap in front of it. */
+.db-pay-slot {
+  display: inline-block;
+  min-width: calc(var(--pay-len, 6) * 1ch);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.db-pay-num {
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(90deg, var(--text), var(--mint), var(--sky), var(--text));
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+}
+
+.db-pay-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.db-pay-trend {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.18), rgba(163, 230, 53, 0.1));
+  color: var(--mint);
+  letter-spacing: 0.3px;
+}
+
+/* Marks a pay period that payroll has not closed yet, so the figure is never
+   mistaken for money already received. */
+.db-pay-tag {
+  margin-left: 10px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 34%, transparent);
+}
+.db-pay-credited {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--sky);
+}
+
+.db-pay-chart {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 22px 30px 22px 0;
+  position: relative;
+  z-index: 1;
+  width: 210px;
+}
+.db-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 110px;
+}
+.db-bar-track {
+  flex: 1;
+  width: 100%;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* Allow the hovered bar to lift + border-glow beyond the track without
+     being clipped. Keep the growth animation confined via the fill's own
+     max-height inline style rather than overflow: hidden. */
+  overflow: visible;
+  cursor: pointer;
+}
+.db-bar-fill {
+  width: 100%;
+  border-radius: 6px;
+  animation: bar-grow 0.8s ease-out both;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease,
+              outline-color 0.2s ease;
+  outline: 1.5px solid transparent;
+  outline-offset: 0;
+}
+.db-bar-track:hover .db-bar-fill {
+  /* No translate: a bar is anchored to its axis, so lifting it opened a gap at
+     the base and broke the reading of the value. Same fix as the Analytics
+     chart — darken and outline in place instead. */
+  filter: brightness(0.82) saturate(1.15);
+  outline-color: color-mix(in srgb, var(--violet) 65%, transparent);
+  box-shadow: 0 8px 20px rgba(167, 139, 250, 0.35);
+}
+.db-bar--current {
+  background: linear-gradient(180deg, var(--violet), var(--mint)) !important;
+  box-shadow: 0 0 16px rgba(94, 234, 212, 0.3);
+}
+.db-bar-track:hover .db-bar--current {
+  box-shadow: 0 8px 24px rgba(94, 234, 212, 0.45);
+}
+
+/* Hover bubble above a bar — shown instantly, no fade or delay. One line, so
+   it fits the room above the chart inside the card (which clips). */
+.db-bar-track {
+  position: relative;
+}
+.db-bar-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 3px 8px;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  background: var(--drawer);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  visibility: hidden;
+}
+.db-bar-tip strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.db-bar-track:hover .db-bar-tip {
+  visibility: visible;
+}
+/* The chart sits at the card's right edge: the last bars' bubbles open
+   leftwards so the card doesn't clip them. */
+.db-bar-col:nth-last-child(-n + 2) .db-bar-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@keyframes bar-grow {
+  from {
+    height: 0 !important;
+  }
+}
+.db-bar-label {
+  font-size: 8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* ── Stat cards (orbs) ── */
+.db-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.db-stat {
+  padding: 20px 14px;
+  border-radius: 18px;
+  text-align: center;
+  border: 1px solid var(--faint);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: default;
+}
+.db-stat:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+.db-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  border-radius: 18px;
+}
+.db-stat:nth-child(1)::before {
+  background: linear-gradient(160deg, rgba(94, 234, 212, 0.1), transparent 60%);
+}
+.db-stat:nth-child(2)::before {
+  background: linear-gradient(160deg, rgba(167, 139, 250, 0.1), transparent 60%);
+}
+.db-stat:nth-child(3)::before {
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.1), transparent 60%);
+}
+.db-stat:nth-child(4)::before {
+  background: linear-gradient(160deg, rgba(251, 191, 36, 0.1), transparent 60%);
+}
+.db-stat-icon {
+  font-size: 24px;
+  margin-bottom: 6px;
+  display: block;
+  position: relative;
+}
+.db-stat-num {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.1;
+  position: relative;
+}
+.db-stat:nth-child(1) .db-stat-num {
+  color: var(--mint);
+}
+.db-stat:nth-child(2) .db-stat-num {
+  color: var(--violet);
+}
+.db-stat:nth-child(3) .db-stat-num {
+  color: var(--sky);
+}
+.db-stat:nth-child(4) .db-stat-num {
+  color: var(--amber);
+}
+.db-stat-label {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  margin-top: 4px;
+  position: relative;
+  font-weight: 500;
+}
+.db-stat-ring {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 6px;
+  display: block;
+  position: relative;
+}
+.db-stat-ring-progress {
+  animation: ring-draw 1.4s ease-out 0.3s both;
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 201;
+  }
+}
+.db-stat-num--over {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  margin-top: 0;
+}
+
+/* ── Content boxes ── */
+.db-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.db-box {
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--faint);
+  background: rgba(255, 255, 255, 0.015);
+  position: relative;
+  overflow: hidden;
+}
+.db-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  /* Decorative hover tint only — must never intercept clicks or the wheel,
+     or it swallows scrolling inside cards like the To-Do list. */
+  pointer-events: none;
+}
+.db-box:hover::before {
+  opacity: 1;
+}
+
+/* ── Leave ── */
+.db-leave-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.db-lv {
+  animation: slide-r 0.5s ease-out both;
+}
+@keyframes slide-r {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.db-lv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.db-lv-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+/* The pulse is a scaled halo rather than an animated box-shadow: shadow blur
+   is repainted every frame, transform and opacity are composited. */
+.db-lv-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 3px currentColor;
+  will-change: transform, opacity;
+  animation: dot-glow 2s ease-in-out infinite;
+}
+@keyframes dot-glow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.db-lv-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  flex: 1;
+  font-weight: 500;
+}
+.db-lv-count {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.db-lv-track {
+  height: 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+.db-lv-fill {
+  height: 100%;
+  border-radius: 5px;
+  width: 0;
+  animation: fill-grow 1s ease-out forwards;
+  position: relative;
+}
+@keyframes fill-grow {
+  to {
+    width: var(--target-w);
+  }
+}
+
+/* ── Heatmap ── */
+.db-heatmap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.hm-head {
+  font-size: 9px;
+  text-align: center;
+  color: var(--muted);
+  padding-bottom: 4px;
+  font-weight: 600;
+}
+.hm-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: default;
+  animation: cell-pop 0.3s ease-out both;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+@keyframes cell-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.hm-cell.has-shift {
+  background: color-mix(in srgb, var(--cell) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cell) 50%, transparent);
+  color: var(--text);
+}
+.hm-cell:hover:not(.hm--empty) {
+  transform: scale(1.35);
+  z-index: 1;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+}
+.hm--empty {
+  background: transparent;
+  animation: none;
+}
+.hm--p {
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.3), rgba(94, 234, 212, 0.15));
+  color: var(--mint);
+}
+.hm--a {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.35), rgba(251, 113, 133, 0.15));
+  color: var(--rose);
+}
+.hm--l {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.3), rgba(167, 139, 250, 0.15));
+  color: var(--violet);
+}
+.hm--h {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.35), rgba(251, 191, 36, 0.15));
+  color: var(--amber);
+}
+.hm--w {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.1);
+}
+
+.hm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hm-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.hm-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* ── Deadlines ── */
+.db-dl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.db-dl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border-left: 4px solid transparent;
+  animation: slide-r 0.5s ease-out both;
+  transition: all 0.25s;
+  cursor: default;
+}
+.db-dl:hover {
+  transform: translateX(6px);
+}
+.db-dl--warn {
+  border-left-color: var(--amber);
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.06), transparent);
+}
+.db-dl--warn:hover {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.12), transparent);
+}
+.db-dl--info {
+  border-left-color: var(--sky);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.05), transparent);
+}
+.db-dl--info:hover {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), transparent);
+}
+.db-dl--rose {
+  border-left-color: var(--rose);
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.05), transparent);
+}
+.db-dl--rose:hover {
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.1), transparent);
+}
+.db-dl-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.db-dl-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.db-dl--warn .db-dl-pip {
+  background: var(--amber);
+  animation: pip-blink 2s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
+.db-dl--info .db-dl-pip {
+  background: var(--sky);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+}
+.db-dl--rose .db-dl-pip {
+  background: var(--rose);
+  box-shadow: 0 0 8px rgba(251, 113, 133, 0.3);
+}
+@keyframes pip-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.db-dl-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.db-dl-text {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.db-dl-due {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.db-dl-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+  animation: breathe 3s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+.db-dl--warn .db-dl-badge {
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--amber);
+}
+.db-dl--info .db-dl-badge {
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--sky);
+}
+.db-dl--rose .db-dl-badge {
+  background: rgba(251, 113, 133, 0.12);
+  color: var(--rose);
+}
+
+/* ── Celebrations ── */
+.db-celeb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Show 3 rows by default (3 × row height + 2 gaps); anything beyond scrolls
+     inside the card so a large payload never pushes the layout down. */
+  max-height: calc((var(--db-person-h, 66px) * 3) + 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+.db-celeb-list::-webkit-scrollbar {
+  width: 6px;
+}
+.db-celeb-list::-webkit-scrollbar-thumb {
+  background: var(--faint);
+  border-radius: 3px;
+}
+.db-celeb-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.db-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.015);
+  animation: slide-r 0.5s ease-out both;
+  transition: all 0.25s;
+  /* Pin a stable row height so the celebration list's 3-row scroll cap lines
+     up regardless of whether a row shows an anniversary pill or plain text. */
+  flex: 0 0 auto;
+  min-height: 66px;
+  box-sizing: border-box;
+}
+.db-person:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(4px);
+}
+.db-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.db-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  animation: avatar-spin 3s linear infinite;
+}
+@keyframes avatar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.db-avatar--rose {
+  background: linear-gradient(135deg, var(--rose), var(--pink));
+}
+.db-avatar--rose::before {
+  background: conic-gradient(from 0deg, var(--rose), transparent, var(--pink), transparent);
+}
+.db-avatar--violet {
+  background: linear-gradient(135deg, var(--violet), var(--sky));
+}
+.db-avatar--violet::before {
+  background: conic-gradient(from 0deg, var(--violet), transparent, var(--sky), transparent);
+}
+.db-avatar--mint {
+  background: linear-gradient(135deg, var(--mint), var(--lime));
+}
+.db-avatar--mint::before {
+  background: conic-gradient(from 0deg, var(--mint), transparent, var(--lime), transparent);
+}
+.db-avatar--amber {
+  background: linear-gradient(135deg, var(--amber), var(--orange));
+}
+.db-avatar--amber::before {
+  background: conic-gradient(from 0deg, var(--amber), transparent, var(--orange), transparent);
+}
+.db-avatar-text {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-accent);
+}
+.db-person-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.db-person-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* These read as grey in dark mode purely from the opacity knock-back, not the
+   colour: --text is already near-white. At 9px uppercase the dimming costs
+   real legibility, so the text sits at full strength on dark. */
+.db-person-event {
+  font-size: 9px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.db-person-date {
+  font-size: var(--fs-xs);
+  color: var(--text);
+  flex-shrink: 0;
+  font-weight: 500;
+  opacity: 0.85;
+}
+/* Undo the opacity knock-back in dark mode.
+ *
+ * The colour half of this is now handled globally — --text and --muted are
+ * both pure white on dark (tokens.css) — but that cannot undo an opacity, and
+ * 0.92/0.85 on 9px uppercase is still visibly dimmed. So only the opacity is
+ * reset here. */
+body:not(.light) .db-person-event,
+body:not(.light) .db-person-date {
+  opacity: 1;
+}
+
+/* Two-up grid when space allows, so Birthdays and Work Anniversaries sit
+   side by side rather than stacking full-width. `minmax(0, ...)` on the first
+   argument stops long name rows from forcing the tracks wider than the parent
+   and causing horizontal overflow. */
+.db-celebrations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.db-celebrations .db-box {
+  min-width: 0;
+}
+
+/* The anniversary year — 1st, 2nd, 3rd — gets its own colour and a soft
+   blink so the eye lands on it. Text is dark mustard in light mode, warm
+   amber in dark mode. The highlight box stays the same in both. */
+.db-anniv-year {
+  color: #8a6a00; /* light-mode text: dark mustard */
+  font-weight: 800;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--amber, #fbbf24) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber, #fbbf24) 32%, transparent);
+  animation: anniv-pulse 2s ease-in-out infinite;
+  /* inline-block, not inline-flex: `vertical-align: super` on the ordinal
+     suffix below is ignored on flex items, which flattened "1ˢᵗ" to "1st". */
+  display: inline-block;
+  line-height: 1;
+}
+/* In dark mode the mustard is unreadable; use the amber variable. */
+body:not(.light) .db-anniv-year {
+  color: var(--amber, #fbbf24);
+}
+/* Ordinal suffix — smaller and raised, so "1st" reads as "1ˢᵗ". */
+.db-anniv-year-sup {
+  font-size: 0.65em;
+  font-weight: 700;
+  margin-left: 1px;
+  line-height: 1;
+  vertical-align: super;
+  text-transform: lowercase;
+}
+/* Opacity only — box-shadow is a paint property, and animating it repaints
+   the element every frame forever. The ring it drew faded to fully
+   transparent at the same time the opacity dip happens, so the visible
+   result is unchanged. */
+@keyframes anniv-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-anniv-year {
+    animation: none;
+  }
+}
+
+/* The homepage runs a dozen looping ambient animations at once. For anyone who
+   has asked the OS for less motion, stop all of them — that is both the
+   accessible behaviour and a large drop in continuous compositing work. */
+@media (prefers-reduced-motion: reduce) {
+  .db [class*='db-'],
+  .db [class*='db-']::before,
+  .db [class*='db-']::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Fun fact / tip ── */
+.db-fun {
+  padding: 18px 22px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(244, 114, 182, 0.08),
+    rgba(167, 139, 250, 0.06),
+    rgba(56, 189, 248, 0.06)
+  );
+  border: 1px solid rgba(244, 114, 182, 0.12);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.db-fun:hover {
+  transform: scale(1.01);
+  border-color: rgba(244, 114, 182, 0.25);
+}
+.db-fun-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.db-fun-text {
+  flex: 1;
+}
+.db-fun-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--pink);
+  margin-bottom: 2px;
+}
+.db-fun-body {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.db-fun-btn {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--pink);
+  background: rgba(244, 114, 182, 0.1);
+  border: 1px solid rgba(244, 114, 182, 0.2);
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.db-fun-btn:hover {
+  background: rgba(244, 114, 182, 0.2);
+  transform: scale(1.05);
+}
+
+/* ── Payslip breakdown ── */
+.db-breakup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.db-breakup-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: var(--fs-sm);
+}
+.db-breakup-row:last-child {
+  border-bottom: none;
+}
+.db-breakup-label {
+  color: var(--muted);
+  font-weight: 500;
+}
+.db-breakup-val {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.db-breakup-val--earn {
+  color: var(--mint);
+}
+.db-breakup-val--ded {
+  color: var(--rose);
+}
+.db-breakup-row--total {
+  border-top: 2px solid rgba(167, 139, 250, 0.2);
+  border-bottom: none;
+  padding-top: 12px;
+  margin-top: 4px;
+}
+.db-breakup-row--total .db-breakup-label {
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--fs-base);
+}
+.db-breakup-row--total .db-breakup-val {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--violet), var(--mint));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Notifications (expandable ticker) ── */
+.db-notify-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.db-notify-bar .db-ticker {
+  flex: 1;
+  min-width: 0;
+}
+.db-notify-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  background: rgba(167, 139, 250, 0.08);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--ease-fast), border-color var(--ease-fast);
+}
+.db-notify-toggle:hover {
+  background: rgba(167, 139, 250, 0.16);
+  border-color: rgba(167, 139, 250, 0.35);
+}
+.db-notify-chevron {
+  font-size: 11px;
+  transition: transform 0.2s;
+}
+.db-notify-chevron.open {
+  transform: rotate(180deg);
+}
+.db-notify-panel {
+  margin-top: 8px;
+  border: 1px solid var(--faint);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  animation: db-up 0.3s ease-out both;
+}
+.db-notify-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--faint);
+}
+.db-notify-item:last-child {
+  border-bottom: none;
+}
+.db-notify-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.db-notify-text {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 500;
+}
+.db-notify-time {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* ── Clubbed action + stat cards (horizontal scroll with nav arrows) ── */
+.db-cards-wrap {
+  position: relative;
+}
+.db-cards {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox — hide scrollbar */
+  -ms-overflow-style: none;
+}
+.db-cards::-webkit-scrollbar {
+  display: none; /* WebKit — hide scrollbar */
+}
+/* Edge auto-scroll moves the row a few pixels per frame. Snapping would pull
+   each step back to the nearest card and smooth scrolling would animate every
+   step, so both are off while it runs. */
+.db-cards.is-edge-scrolling {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+.db-cards-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text);
+  cursor: pointer;
+  border: 1px solid var(--faint);
+  background: var(--panel-2, rgba(20, 20, 28, 0.85));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s, opacity 0.2s;
+}
+.db-cards-nav:hover {
+  background: rgba(167, 139, 250, 0.18);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+.db-cards-nav:active {
+  transform: translateY(-50%) scale(0.92);
+}
+.db-cards-nav--left {
+  left: 4px;
+}
+.db-cards-nav--right {
+  right: 4px;
+}
+/* On hover-capable devices keep the arrows hidden until the user hovers the
+   card row, so they never sit on top of the card text at rest. */
+@media (hover: hover) {
+  .db-cards-nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .db-cards-wrap:hover .db-cards-nav {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 560px) {
+  .db-cards-nav {
+    display: none; /* touch devices swipe instead */
+  }
+}
+.db-card {
+  scroll-snap-align: start;
+  flex: 0 0 208px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--faint);
+  background: rgba(255, 255, 255, 0.02);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+.db-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+.db-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.db-card--violet::before {
+  background: linear-gradient(160deg, rgba(167, 139, 250, 0.12), transparent 60%);
+}
+.db-card--mint::before {
+  background: linear-gradient(160deg, rgba(94, 234, 212, 0.12), transparent 60%);
+}
+.db-card--sky::before {
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.12), transparent 60%);
+}
+.db-card--amber::before {
+  background: linear-gradient(160deg, rgba(251, 191, 36, 0.12), transparent 60%);
+}
+.db-card--link {
+  flex-basis: 150px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.db-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+.db-card-icon {
+  font-size: 26px;
+}
+.db-card-arrow {
+  font-size: 20px;
+  color: var(--muted);
+  line-height: 1;
+}
+.db-card-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  line-height: 1.05;
+}
+/* Lining figures: some pairings (Raleway, Playfair) default to old-style
+   digits, whose 3/4/5/7/9 hang below the baseline onto the unit label. */
+.db-card-stat-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text);
+}
+.db-card--violet .db-card-stat-num {
+  color: var(--violet);
+}
+.db-card--mint .db-card-stat-num {
+  color: var(--mint);
+}
+.db-card--sky .db-card-stat-num {
+  color: var(--sky);
+}
+.db-card--amber .db-card-stat-num {
+  color: var(--amber);
+}
+.db-card-stat-unit {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.db-card-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  position: relative;
+  z-index: 1;
+}
+.db-card-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  position: relative;
+  z-index: 1;
+}
+.db-card-chip {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  border-left: 2px solid var(--chip, var(--faint));
+}
+.db-card-btn {
+  margin-top: auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: none;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+  position: relative;
+  z-index: 1;
+  transition: filter 0.2s, transform 0.2s;
+}
+.db-card-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.db-card-btn--ghost {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  border: 1px solid var(--faint);
+}
+.db-card-io-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0 2px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Stacked so the time gets its own line and can carry real weight — as a
+   9px muted inline run it was the least legible thing on the card. */
+.db-io-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.db-io-stat--out {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.db-io-stat-label {
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.db-io-stat-time {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.2;
+  /* Unset stays muted; a real time steps up to full contrast. */
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  white-space: nowrap;
+}
+
+.db-io-stat-time.is-set {
+  color: var(--text);
+}
+.db-card-io {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+.db-io-btn {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--faint);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.2s, opacity 0.2s;
+}
+.db-io-btn--in {
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.25), rgba(163, 230, 53, 0.15));
+  color: var(--mint);
+  border-color: rgba(94, 234, 212, 0.3);
+}
+.db-io-btn--out {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.22), rgba(251, 146, 60, 0.12));
+  color: var(--rose);
+  border-color: rgba(251, 113, 133, 0.3);
+}
+.db-io-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+.db-io-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.db-io-error {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--rose);
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Salary mask ── */
+.db-eye {
+  margin-left: 14px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--faint);
+  cursor: pointer;
+  vertical-align: middle;
+  color: var(--muted);
+  transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.db-eye svg {
+  width: 20px;
+  height: 20px;
+}
+.db-eye:hover {
+  color: var(--violet);
+  background: rgba(167, 139, 250, 0.12);
+  border-color: rgba(167, 139, 250, 0.35);
+  transform: scale(1.08);
+}
+.db-pay-num--masked {
+  /* Full font size on the wrapper so the 1ch cells below resolve to a real
+     digit width; the bullets are scaled inside those cells by transform. */
+  -webkit-text-fill-color: var(--muted);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* One cell per hidden digit, exactly a digit wide. Every dot gets the same cell,
+   so the spacing is uniform across the whole mask — no wider gap where the
+   thousands separator falls. */
+.db-pay-dot {
+  display: inline-block;
+  /* A full digit wide, measured in the PARENT's font — `ch` resolves against
+     the element's own size, so declaring the width here alongside a shrunken
+     font-size gave cells ~0.62 of a digit and a mask about half the width of
+     the number it replaces. The glyph is scaled by transform instead, which
+     does not affect the cell it sits in. */
+  width: 1ch;
+  text-align: center;
+  /* Scaled about its own centre so the bullet stays in the middle of its cell
+     both horizontally and vertically — no vertical-align nudge needed. */
+  transform: scale(0.62);
+}
+
+/* ── To-Do list ── */
+.db-label-badge {
+  margin-left: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(167, 139, 250, 0.15);
+  color: var(--violet);
+  vertical-align: middle;
+}
+.db-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Cap at ~5 rows; the rest scroll instead of stretching the card. */
+  max-height: 264px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+.db-todo-list::-webkit-scrollbar {
+  width: 6px;
+}
+.db-todo-list::-webkit-scrollbar-thumb {
+  background: var(--faint);
+  border-radius: 3px;
+}
+.db-todo-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* Placeholder shown when an API-backed list comes back empty. */
+.db-empty {
+  margin: 0;
+  padding: 14px 4px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.db-todo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border-left: 4px solid transparent;
+  /* Keep full height inside the scrollable list — without this, flex-shrink
+     squeezes the rows to fit the max-height and the scrollbar never appears. */
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.db-todo--warn {
+  border-left-color: var(--amber);
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.06), transparent);
+}
+.db-todo--info {
+  border-left-color: var(--sky);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.05), transparent);
+}
+.db-todo--rose {
+  border-left-color: var(--rose);
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.05), transparent);
+}
+.db-todo:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.db-todo-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--violet);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.db-todo-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.db-todo-text {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 500;
+}
+.db-todo-due {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+/* The API's own status wording on a finished row, e.g. 'Completed'. */
+.db-todo-status {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 32%, transparent);
+}
+
+.db-todo.is-done .db-todo-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.db-todo.is-done {
+  opacity: 0.6;
+}
+
+/* Section expand-to-fullscreen button — same icon everywhere for consistency. */
+.db-expand {
+  float: right;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--faint);
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  margin-left: 8px;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.db-expand svg {
+  width: 14px;
+  height: 14px;
+}
+.db-expand:hover {
+  color: var(--text);
+  background: rgba(167, 139, 250, 0.12);
+  border-color: rgba(167, 139, 250, 0.4);
+  transform: scale(1.05);
+}
+
+/* Fullscreen expansion modal used by the 4 homepage sections. */
+.db-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: db-fs-fade 0.2s ease-out;
+}
+@keyframes db-fs-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.db-fs-card {
+  /* Match the app's main content column width so the popup reads as an
+     in-context lift of the section, not a foreign sheet. Same 860px cap as
+     MyActivity / other pages. */
+  width: min(860px, 100%);
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  /* Fully opaque per theme. `--panel` resolves to a near-transparent wash in
+     both zen light and zen dark, which lets the dimmed backdrop bleed through
+     and rows read as "mixing with the bg". */
+  background: #14161f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  animation: db-fs-pop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.light .db-fs-card {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18);
+}
+body.ui-chaos .db-fs-card {
+  background: #f7f4ea;
+  border: 2px solid #0a0a0a;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #0a0a0a;
+}
+@keyframes db-fs-pop {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.db-fs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+body.light .db-fs-head {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+body.ui-chaos .db-fs-head {
+  border-bottom: 2px solid #0a0a0a;
+  background: #0a0a0a;
+}
+.db-fs-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+body.light .db-fs-title {
+  color: #0a0a0a;
+}
+body.ui-chaos .db-fs-title {
+  font-family: 'Anton', sans-serif;
+  color: #c8ff00;
+  letter-spacing: 1px;
+}
+.db-fs-close {
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.db-fs-close:hover {
+  color: #ffffff;
+  border-color: #a78bfa;
+  background: rgba(167, 139, 250, 0.12);
+}
+body.light .db-fs-close {
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #55534a;
+}
+body.light .db-fs-close:hover {
+  color: #0a0a0a;
+  border-color: #a78bfa;
+  background: rgba(167, 139, 250, 0.08);
+}
+body.ui-chaos .db-fs-close {
+  border: 2px solid #c8ff00;
+  border-radius: 0;
+  color: #c8ff00;
+  background: transparent;
+}
+body.ui-chaos .db-fs-close:hover {
+  background: #c8ff00;
+  color: #0a0a0a;
+  border-color: #c8ff00;
+}
+.db-fs-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+  /* Cap total height at ~13 rows so the todo list matches My Activity's
+     rhythm. Longer lists scroll inside. Card `max-height: 78vh` is still the
+     absolute ceiling. */
+  max-height: calc(45px * 13 + 20px);
+  /* Solid inherit from the card so scroll doesn't reveal a colour gap when
+     the list is short. */
+  background: transparent;
+}
+.db-fs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Birthdays + Anniversaries render as a 2-column grid inside the popup so
+   many names fit without a tall scroll. Rows still stack top-to-bottom in
+   the todo/news lists (which are naturally single-column). Applied via the
+   `is-2col` modifier the renderer adds when the section is people. */
+.db-fs-list.is-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+.db-fs-list.is-2col > * {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .db-fs-list.is-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Row surfaces inside the fullscreen list. The row components (.db-person,
+   .db-todo, .db-notify-item) inherit their background from the parent card
+   in Zen, which was near-transparent — inside the now-opaque card that's
+   fine, but the person / todo rows themselves also carry translucent
+   backgrounds that visually merge into the card. Give each a subtle,
+   theme-aware tint so items separate cleanly. */
+.db-fs-list .db-person,
+.db-fs-list .db-todo,
+.db-fs-list .db-notify-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: var(--fs-sm, 13px);
+}
+body.light .db-fs-list .db-person,
+body.light .db-fs-list .db-todo,
+body.light .db-fs-list .db-notify-item {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+body.ui-chaos .db-fs-list .db-person,
+body.ui-chaos .db-fs-list .db-todo,
+body.ui-chaos .db-fs-list .db-notify-item {
+  background: #ffffff;
+  border: 2px solid #0a0a0a;
+  border-radius: 0;
+  color: #0a0a0a;
+}
+body.ui-chaos .db-fs-list .db-person-name,
+body.ui-chaos .db-fs-list .db-person-event,
+body.ui-chaos .db-fs-list .db-person-date,
+body.ui-chaos .db-fs-list .db-todo-text,
+body.ui-chaos .db-fs-list .db-todo-due,
+body.ui-chaos .db-fs-list .db-notify-text {
+  color: #0a0a0a;
+}
+.db-todo-divider {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 4px 2px;
+  border-top: 1px dashed var(--faint);
+  margin-top: 6px;
+}
+.db-todo-expand {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid var(--faint);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--violet);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  margin-top: 4px;
+}
+.db-todo-expand:hover {
+  background: rgba(167, 139, 250, 0.1);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+/* ── One-week attendance ── */
+/* Same 28px box as .db-expand. The two sit in identical positions in card
+   headers and differ only by glyph — bidirectional means "expand in place",
+   this single diagonal means "navigate away" — so any difference in size or
+   shape between them reads as an accident rather than a distinction. */
+.db-enlarge {
+  float: right;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--faint);
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  margin-left: 8px;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.db-enlarge svg {
+  width: 14px;
+  height: 14px;
+}
+.db-enlarge:hover {
+  color: var(--text);
+  background: rgba(167, 139, 250, 0.12);
+  border-color: rgba(167, 139, 250, 0.4);
+  transform: scale(1.05);
+}
+.db-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.db-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.db-week-dow {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.db-week-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+/* Tinted by the shift's API colour (--cell) — see the ActivityCalendar chips. */
+.db-week-cell.has-shift {
+  background: color-mix(in srgb, var(--cell) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cell) 48%, transparent);
+  color: var(--text);
+}
+
+/* Waiting on the shift roster: the dates are already correct, so the cells just
+   pulse instead of sitting blank and then snapping into colour. */
+.db-week.is-loading .db-week-cell {
+  background: var(--panel-2);
+  color: var(--muted);
+  animation: db-cell-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes db-cell-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-week.is-loading .db-week-cell {
+    animation: none;
+  }
+}
+
+/* ── Calendar modal ── */
+.db-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  animation: db-fade 0.2s ease-out;
+}
+@keyframes db-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.db-modal-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--faint);
+  background: var(--drawer);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  animation: db-up 0.3s ease-out both;
+}
+.db-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.db-modal-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--text);
+}
+.db-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--faint);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.db-modal-close:hover {
+  background: var(--rose);
+  color: #fff;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .db-row {
+    grid-template-columns: 1fr;
+  }
+  .db-pay {
+    flex-direction: column;
+  }
+  .db-pay-chart {
+    width: 100%;
+    padding: 0 28px 20px;
+  }
+  .db-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .db-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .db-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .db-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .db-pay-amount {
+    font-size: 32px;
+  }
+  .db-celeb-list {
+    grid-template-columns: 1fr;
+  }
+}

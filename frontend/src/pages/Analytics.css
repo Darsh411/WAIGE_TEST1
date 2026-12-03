@@ -1,0 +1,248 @@
+.analytics {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── View header ─── */
+
+.view-head {
+  margin-bottom: var(--sp-xl);
+}
+
+.crumb {
+  font-size: var(--fs-xs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.crumb b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.view-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  margin-top: 10px;
+  color: var(--text);
+}
+
+.view-sub {
+  font-size: var(--fs-base);
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* ─── Salary cards ─── */
+
+.salary-cards-row {
+  display: flex;
+  gap: var(--sp-lg);
+  margin-bottom: var(--sp-xl);
+}
+
+/* ─── Charts ─── */
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--sp-lg);
+}
+
+/* Chart card body — centered both ways so the graph + legend sit as a
+   visually balanced block on the card rather than pushed against a side. */
+.chart-wrap {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+/* Recharts renders inside a wrapper the ResponsiveContainer creates; force
+   both to full width so bars aren't left-anchored when the card is wider than
+   300px. */
+.chart-wrap > .recharts-responsive-container {
+  width: 100% !important;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  margin-top: var(--sp-md);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ─── Bar hover — matches the Dashboard salary card ─── */
+
+/* Recharts renders each bar as an SVG <path> inside a .recharts-bar-rectangle
+   wrapper. Its own cursor rect (.recharts-tooltip-cursor) sits above the bars
+   and would swallow pointer events, so lower its z-order so bars stay
+   interactive. Then combine darken + lift + accent outline on hover, the same
+   trio used on the Dashboard salary bars. */
+.chart-wrap .recharts-bar-rectangle {
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+.chart-wrap .recharts-bar-rectangle path {
+  transition:
+    stroke 0.2s ease,
+    stroke-width 0.2s ease,
+    filter 0.2s ease;
+  stroke: transparent;
+  stroke-width: 0;
+}
+.chart-wrap .recharts-bar-rectangle:hover {
+  /* No translate — lifting the bar leaves a visible gap between it and the
+     chart baseline. Depth is carried by the brighter fill + drop-shadow
+     instead, which stays anchored to the actual bar geometry. */
+  filter:
+    brightness(0.82)
+    saturate(1.15)
+    drop-shadow(0 6px 12px rgba(167, 139, 250, 0.4));
+}
+.chart-wrap .recharts-bar-rectangle:hover path {
+  stroke: color-mix(in srgb, var(--violet) 65%, transparent);
+  stroke-width: 1.5;
+}
+/* Light-mode tweak: brightness(0.82) reads harsh on already-light bars, so
+   soften the darken and use a warmer glow that still shows on white. */
+body.light .chart-wrap .recharts-bar-rectangle:hover {
+  filter:
+    brightness(0.9)
+    saturate(1.2)
+    drop-shadow(0 6px 14px rgba(167, 139, 250, 0.28));
+}
+body.light .chart-wrap .recharts-bar-rectangle:hover path {
+  stroke: color-mix(in srgb, var(--violet) 75%, transparent);
+}
+
+/* ─── Recharts tooltip ─── */
+
+.chart-tooltip {
+  /* Fully opaque so the chart bars behind it never bleed through. `--panel`
+     resolves to a near-transparent wash in dark mode; `--ink` is the theme's
+     solid page colour in every skin, so the popup follows the theme. */
+  background: var(--ink);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: var(--fs-sm);
+  font-family: var(--font-body);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  /* Keep glyph edges crisp on hi-DPI Windows/Chrome. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.tooltip-label {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 2px 0;
+}
+
+.recharts-legend-item-text {
+  color: var(--muted) !important;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 1024px) {
+  .salary-cards-row {
+    flex-direction: column;
+  }
+
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .chart-legend {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+/* Pay-period picker. The analytics endpoint returns several periods at once,
+   so the chart needs to say which one it is showing. */
+/* The period picker reads as the last word of the subtitle rather than a
+   separate labelled field stacked beneath it. */
+.analytics-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.analytics-period-select {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  cursor: pointer;
+  /* Follows the theme; the options below are themed as a matched pair.
+     See styles/shared.css. */
+  color-scheme: dark;
+  transition: border-color var(--ease-fast);
+}
+
+.analytics-period-select:hover,
+.analytics-period-select:focus {
+  border-color: var(--mint);
+  outline: none;
+}
+
+body.light .analytics-period-select {
+  color-scheme: light;
+}
+
+.analytics-period-select option {
+  background: var(--ink);
+  color: var(--text);
+}
+
+body.light .analytics-period-select option {
+  background: #ffffff;
+  color: #0a0a0a;
+}

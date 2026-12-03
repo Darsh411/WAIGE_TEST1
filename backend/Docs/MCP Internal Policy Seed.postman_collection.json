@@ -1,0 +1,212 @@
+{
+  "info": {
+    "_postman_id": "629c72bf-fc03-4cc2-bd33-a4d0e64931c3",
+    "name": "MCP Internal Policy Seed",
+    "description": "Seed policy documents into MCP->Chroma using internal seed API key. Supports both company-specific and corporate-wide docs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49788593",
+    "_collection_link": "https://go.postman.co/collection/49788593-629c72bf-fc03-4cc2-bd33-a4d0e64931c3?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "v1",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seed Corporate-Wide Policy (__ALL__)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-seed-key",
+            "value": "{{POLICY_SEED_API_KEY}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": \"__ALL__\",\n  \"corporateId\": \"{{CORPORATE_ID}}\",\n  \"documentId\": \"{{CORPORATE_DOC_ID}}\",\n  \"source\": \"{{SOURCE_FILE_NAME}}\",\n  \"sectionPath\": \"Policy Master\",\n  \"contentText\": \"{{POLICY_TEXT}}\"\n}"
+        },
+        "url": {
+          "raw": "{{MCP_BASE_URL}}/v1/internal/policies/seed",
+          "host": [
+            "{{MCP_BASE_URL}}"
+          ],
+          "path": [
+            "v1",
+            "internal",
+            "policies",
+            "seed"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seed Company Policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-seed-key",
+            "value": "{{POLICY_SEED_API_KEY}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": \"{{COMPANY_ID}}\",\n  \"corporateId\": \"{{CORPORATE_ID}}\",\n  \"documentId\": \"{{COMPANY_DOC_ID}}\",\n  \"source\": \"{{SOURCE_FILE_NAME}}\",\n  \"sectionPath\": \"Policy Master\",\n  \"contentText\": \"{{POLICY_TEXT}}\"\n}"
+        },
+        "url": {
+          "raw": "{{MCP_BASE_URL}}/v1/internal/policies/seed",
+          "host": [
+            "{{MCP_BASE_URL}}"
+          ],
+          "path": [
+            "v1",
+            "internal",
+            "policies",
+            "seed"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seed Policy (Base64)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-seed-key",
+            "value": "{{POLICY_SEED_API_KEY}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": \"{{COMPANY_ID}}\",\n  \"corporateId\": \"{{CORPORATE_ID}}\",\n  \"documentId\": \"{{DOC_ID}}\",\n  \"source\": \"{{SOURCE_FILE_NAME}}\",\n  \"sectionPath\": \"Policy Master\",\n  \"contentBase64\": \"{{POLICY_BASE64}}\"\n}"
+        },
+        "url": {
+          "raw": "{{MCP_BASE_URL}}/v1/internal/policies/seed",
+          "host": [
+            "{{MCP_BASE_URL}}"
+          ],
+          "path": [
+            "v1",
+            "internal",
+            "policies",
+            "seed"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seed Policy From Local Path",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-seed-key",
+            "value": "/ES8Oon8N2Qsc5fLPveU6I2TEbQVPTxHq6rETSlpqZov8+sfZUThDHM1xu8HN7Z3"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": \"__ALL__\",\n  \"corporateId\": \"VAGMAY\",\n  \"localPath\": \"E:\\\\policy_docs\\\\VagmayPolicies.pdf\",\n  \"documentId\": \"corp-VAGMAY-VagmayPolicies-v1\",\n  \"source\": \"VagmayPolicies.pdf\",\n  \"sectionPath\": \"Policy Master\"\n}\n"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/internal/policies/seed-path",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "v1",
+            "internal",
+            "policies",
+            "seed-path"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "MCP_BASE_URL",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "POLICY_SEED_API_KEY",
+      "value": ""
+    },
+    {
+      "key": "CORPORATE_ID",
+      "value": "CORP_001"
+    },
+    {
+      "key": "COMPANY_ID",
+      "value": "COMP_001"
+    },
+    {
+      "key": "CORPORATE_DOC_ID",
+      "value": "corp-CORP_001-master-policy-v1"
+    },
+    {
+      "key": "COMPANY_DOC_ID",
+      "value": "comp-COMP_001-master-policy-v1"
+    },
+    {
+      "key": "DOC_ID",
+      "value": "policy-doc-v1"
+    },
+    {
+      "key": "SOURCE_FILE_NAME",
+      "value": "policy_master.txt"
+    },
+    {
+      "key": "POLICY_TEXT",
+      "value": "Paste full policy text here"
+    },
+    {
+      "key": "POLICY_BASE64",
+      "value": ""
+    },
+    {
+      "key": "LOCAL_POLICY_PATH",
+      "value": "E:\\policy_docs\\master_policy.txt"
+    }
+  ]
+}

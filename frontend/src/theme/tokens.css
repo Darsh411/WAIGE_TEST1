@@ -1,0 +1,258 @@
+/* ═══════════════════════════════════════════════════════════
+   PayAzzure Design Tokens
+   ═══════════════════════════════════════════════════════════
+   SINGLE SOURCE OF TRUTH — edit ONLY this file to re-theme.
+   Every color, font, radius, and spacing the app uses flows
+   from the variables below.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─── Surfaces ─── */
+  --ink: #0a0b0f;
+  --drawer: #0c0d12;
+  --panel: rgba(255, 255, 255, 0.035);
+  --panel-2: rgba(255, 255, 255, 0.06);
+  --glass: rgba(255, 255, 255, 0.05);
+  --card-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.02)
+  );
+
+  /* ─── Text ─── */
+  /* Both are pure white on dark. --text was #ecedf3 and --muted #888da3; at
+     the small, uppercase, letter-spaced sizes this app uses for labels and
+     meta text, both read as grey and cost real legibility. Feedback: all dark
+     mode text should be white, as the birthday/anniversary section already
+     was. Hierarchy now comes from size and weight rather than from dimming.
+     Light mode keeps its own two-tone scale — see body.light below. */
+  --text: #ffffff;
+  --muted: #ffffff;
+  /* --muted is also used for a few non-text things (scrollbar thumbs, a
+     divider, an SVG fill, a focus ring). Those must not follow it to white or
+     they glare, so they use this instead. */
+  --muted-surface: #888da3;
+  --on-accent: #0a0b0f;
+
+  /* ─── Borders ─── */
+  --faint: rgba(255, 255, 255, 0.08);
+
+  /* ─── Brand ─── */
+  --brand-blue: #1877FE;
+  --brand-yellow: #F2C200;
+  /* "waige" wordmark. --brand-maroon is the exact sub-brand value from the
+     brand guidelines (p.9) and is never recoloured. --waige-ink is the
+     wordmark colour for the current theme: the guidelines put maroon on white
+     and light grounds, and a WHITE wordmark with the yellow dot intact on dark
+     ones (p.11-12) — so this flips rather than tinting the maroon. */
+  --brand-maroon: #97134D;
+  --waige-ink: #ffffff;
+
+  /* ─── Accents ─── */
+  --violet: #a78bfa;
+  --mint: #5eead4;
+  --rose: #fb7185;
+  --amber: #fbbf24;
+  --sky: #38bdf8;
+  --lime: #a3e635;
+  --pink: #f472b6;
+  --orange: #fb923c;
+
+  /* ─── Gradient ─── */
+  --gradient-accent: linear-gradient(135deg, var(--violet), var(--mint));
+  
+
+  /* ─── Ambient blobs ─── */
+  --blob-a: #6d28d9;
+  --blob-b: #0f766e;
+  --blob-opacity: 0.3;
+  --grain-opacity: 0.035;
+
+  /* ─── Typography ─── */
+  /* App-wide default pairing = Manrope (both display + body). */
+  --font-display: 'Manrope', sans-serif;
+  --font-body: 'Manrope', sans-serif;
+  --fs-xs: 10px;
+  --fs-sm: 11.5px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: clamp(26px, 3.4vw, 38px);
+
+  /* ─── Spacing ─── */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 14px;
+  --sp-lg: 18px;
+  --sp-xl: 28px;
+
+  /* ─── Radii ─── */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* ─── Layout ─── */
+  --sidebar-width: 252px;
+  /* Width of the minimised icon-only rail. DashboardLayout.css subtracts this
+     from --sidebar-width to work out how much width the content reclaims. */
+  --sidebar-width-collapsed: 60px;
+  --topbar-height: 60px;
+  /* Raising this from 860 → 1200 did not settle the 'blank space on either
+     side' feedback, because a fixed cap is the actual cause: `margin: 0 auto`
+     centres it and hands the remainder back as dead space, and the gap only
+     grows on large or OS-scaled displays. DashboardLayout.css now clamps these
+     with min(…, 100%) so the width follows the viewport instead. */
+  --content-max-width: 1400px;
+
+  /* ─── Shadows ─── */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.15);
+  --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.25);
+
+  /* ─── Transitions ─── */
+  --ease-fast: 0.15s ease;
+  --ease-normal: 0.28s ease;
+  /* Bare duration of --ease-normal. The tokens above are full shorthands, so
+     they cannot be used where CSS wants a duration or delay on its own. */
+  --dur-normal: 0.28s;
+
+  /* The nav rail's own timing. Separate from --ease-normal because the rail
+     opens on hover, not on a click: a cursor-triggered move has to feel
+     immediate, where 0.28s reads as lag. The curve is an ease-OUT rather than
+     the symmetric `ease` — it leaves at full speed and settles gently, which
+     is what makes a slide read as smooth instead of soft at both ends. */
+  --dur-rail: 0.18s;
+  --ease-rail: 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Font Pairings — swap via dropdown in top bar
+   ═══════════════════════════════════════════════════════════ */
+
+body[data-font='editorial'] {
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+}
+body[data-font='grotesk'] {
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+}
+body[data-font='classic'] {
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Source Sans 3', sans-serif;
+}
+body[data-font='poppins'] {
+  --font-display: 'Poppins', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+}
+body[data-font='dm-sans'] {
+  --font-display: 'DM Sans', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+body[data-font='nunito'] {
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+body[data-font='outfit'] {
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+}
+body[data-font='jakarta'] {
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+body[data-font='raleway'] {
+  --font-display: 'Raleway', sans-serif;
+  --font-body: 'Raleway', sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Accent Themes — swap via swatches in top bar
+   ═══════════════════════════════════════════════════════════ */
+
+body[data-accent='ocean'] {
+  --violet: #60a5fa;
+  --mint: #34d399;
+  --blob-a: #1d4ed8;
+  --blob-b: #047857;
+}
+body[data-accent='saffron'] {
+  --violet: #fb923c;
+  --mint: #fbbf24;
+  --blob-a: #c2410c;
+  --blob-b: #92400e;
+}
+body[data-accent='gold'] {
+  --violet: #f0c96c;
+  --mint: #c98a4b;
+  --blob-a: #a16207;
+  --blob-b: #713f12;
+}
+body[data-accent='maroon'] {
+  --violet: #d63a52;
+  --mint: #e0a458;
+  --blob-a: #880015;
+  --blob-b: #7a4a08;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Light Mode
+   ═══════════════════════════════════════════════════════════ */
+
+body.light {
+  --ink: #f6f6f9;
+  --panel: rgba(13, 15, 24, 0.03);
+  --panel-2: rgba(13, 15, 24, 0.06);
+  /* Light mode keeps its two-tone text scale: the request was for dark mode,
+     and on a white ground a mid-grey secondary is legible where a white one
+     would be invisible. */
+  --text: #181a23;
+  --muted: #696e84;
+  --muted-surface: #696e84;
+  --faint: rgba(13, 15, 24, 0.12);
+  --waige-ink: var(--brand-maroon);
+  --violet: #7857e0;
+  --mint: #0f9d8c;
+  --rose: #e11d48;
+  --sky: #0284c7;
+  --lime: #4d7c0f;
+  --pink: #db2777;
+  --orange: #ea580c;
+  --glass: rgba(255, 255, 255, 0.6);
+  --card-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78),
+    rgba(255, 255, 255, 0.55)
+  );
+  --on-accent: #ffffff;
+  --drawer: #ffffff;
+  --grain-opacity: 0.05;
+  --blob-opacity: 0.14;
+}
+
+body.light[data-accent='ocean'] {
+  --violet: #2563eb;
+  --mint: #0c9b6c;
+}
+body.light[data-accent='saffron'] {
+  --violet: #ea580c;
+  --mint: #b45309;
+}
+body.light[data-accent='gold'] {
+  --violet: #a16207;
+  --mint: #854d0e;
+}
+body.light[data-accent='maroon'] {
+  --violet: #880015;
+  --mint: #8a5a14;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Text Size (accessibility) — cycle A / A+ / A++
+   ═══════════════════════════════════════════════════════════ */
+
+body.fs-lg #root {
+  zoom: 1.12;
+}
+body.fs-xl #root {
+  zoom: 1.25;
+}

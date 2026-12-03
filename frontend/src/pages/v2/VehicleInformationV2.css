@@ -1,0 +1,101 @@
+/* ═══════════════════════════════════════════════════════════
+   Vehicle Information V2 — page-specific styles
+   prefix: viv2-
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Wizard step container ─── */
+
+.viv2-step-content {
+  animation: v2-fade-in 0.25s ease-out;
+}
+
+@keyframes v2-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Toggle switch ─── */
+
+.viv2-toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px; /* matches the .form-control height beside it */
+}
+
+.viv2-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--ease-fast), border-color var(--ease-fast);
+  flex-shrink: 0;
+}
+
+.viv2-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted-surface);
+  transition: transform var(--ease-fast), background var(--ease-fast);
+}
+
+.viv2-toggle--on {
+  background: color-mix(in srgb, var(--mint) 20%, transparent);
+  border-color: var(--mint);
+}
+
+.viv2-toggle--on::after {
+  transform: translateX(20px);
+  background: var(--mint);
+}
+
+.viv2-toggle-label {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* ─── Card list + FAB wrapper ─── */
+
+.viv2-vehicle-section {
+  margin-bottom: var(--sp-lg);
+}
+
+.viv2-vehicle-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.viv2-vehicle-section-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ─── Nav buttons ─── */
+
+.viv2-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--sp-xl);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 600px) {
+  .viv2-vehicle-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

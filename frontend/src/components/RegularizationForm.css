@@ -1,0 +1,43 @@
+.reg-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.reg-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reg-row {
+  display: grid;
+  gap: 16px;
+}
+
+.reg-cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.reg-error {
+  font-size: var(--fs-sm);
+  color: var(--rose);
+}
+
+.reg-confirm {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  color: var(--mint);
+}
+
+@media (max-width: 768px) {
+  .reg-cols-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Failure from POST /v1/execute — same block as .reg-confirm, error colours. */
+.reg-confirm--error {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border-color: color-mix(in srgb, var(--rose) 30%, transparent);
+}

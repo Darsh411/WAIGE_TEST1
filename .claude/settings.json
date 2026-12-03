@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(rm -rf src/pages/chaos src/layouts/ChaosLayout.tsx src/routes/ChaosPreferredDashboard.tsx)"
+    ]
+  }
+}

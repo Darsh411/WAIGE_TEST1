@@ -1,0 +1,88 @@
+.data-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Inside a card, where the full-page padding would be far too much. */
+.data-state--compact {
+  padding: 18px 12px;
+  gap: 9px;
+  font-size: var(--fs-sm);
+}
+
+.data-state--compact .data-state-spinner {
+  width: 14px;
+  height: 14px;
+}
+
+.data-state--error {
+  flex-direction: column;
+  color: var(--rose);
+}
+
+.data-state-text {
+  line-height: 1.5;
+}
+
+/* Held back for 220ms: a response that lands inside that window replaces this
+   before it is ever painted, instead of blinking a spinner at the user. Applies
+   to the loading state only — errors and empty states appear immediately. */
+.data-state--loading {
+  opacity: 0;
+  animation: data-state-reveal 0.18s ease-out 0.22s forwards;
+}
+
+@keyframes data-state-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+.data-state-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--faint);
+  border-top-color: var(--violet);
+  border-radius: 50%;
+  animation: data-state-spin 0.7s linear infinite;
+}
+
+@keyframes data-state-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-state-spinner {
+    animation-duration: 2s;
+  }
+
+  /* Keep the delay, drop the fade. */
+  .data-state--loading {
+    animation-duration: 0.01s;
+  }
+}
+
+.data-state-retry {
+  padding: 6px 16px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--card-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.data-state-retry:hover {
+  border-color: var(--violet);
+}

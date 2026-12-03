@@ -1,0 +1,111 @@
+/* MoodWidget — sits beside the greeting on the dashboard.
+   Layout: prompt text on top, row of face icons underneath. */
+
+/* Prompt and icon row share a centre line rather than a left edge: the round
+   buttons carry their own inset, so left-aligning both left the text visibly
+   off from the faces beneath it. */
+.mood-widget {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: mood-fade-in 0.35s ease-out;
+}
+
+@keyframes mood-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.mood-widget-prompt {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.mood-widget-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mood-widget-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.85;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.mood-widget-btn svg {
+  display: block;
+}
+
+.mood-widget-btn:hover {
+  transform: scale(1.15);
+  opacity: 1;
+  color: var(--text);
+  background: color-mix(in srgb, var(--violet, #a78bfa) 12%, transparent);
+}
+
+.mood-widget-btn:active {
+  transform: scale(1.02);
+}
+
+/* Selected — tinted per-tone via --mood-color. */
+.mood-widget-btn.is-active {
+  opacity: 1;
+  transform: scale(1.1);
+  color: var(--mood-color, var(--violet, #a78bfa));
+  background: color-mix(in srgb, var(--mood-color, var(--violet, #a78bfa)) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mood-color, var(--violet, #a78bfa)) 45%, transparent);
+}
+
+/* One distinct hue per mood, red → green. Fixed values rather than the accent
+   tokens: accents repaint --mint (saffron turns it amber), which made two
+   moods share a colour. Light mode uses deeper shades of the same hues so they
+   hold contrast on a pale page. */
+.mood-widget-btn--bad   { --mood-color: #f87171; }
+.mood-widget-btn--meh   { --mood-color: #fb923c; }
+.mood-widget-btn--okay  { --mood-color: #facc15; }
+.mood-widget-btn--good  { --mood-color: #38bdf8; }
+.mood-widget-btn--great { --mood-color: #4ade80; }
+
+body.light .mood-widget-btn--bad   { --mood-color: #dc2626; }
+body.light .mood-widget-btn--meh   { --mood-color: #ea580c; }
+body.light .mood-widget-btn--okay  { --mood-color: #ca8a04; }
+body.light .mood-widget-btn--good  { --mood-color: #0284c7; }
+body.light .mood-widget-btn--great { --mood-color: #16a34a; }
+
+/* Pop on selection — the icon remounts on every pick, so this replays. */
+.mood-widget-btn.is-active svg {
+  animation: mood-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes mood-pop {
+  0%   { transform: scale(1) rotate(0deg); }
+  35%  { transform: scale(1.35) rotate(-10deg); }
+  65%  { transform: scale(0.95) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mood-widget-btn.is-active svg {
+    animation: none;
+  }
+}

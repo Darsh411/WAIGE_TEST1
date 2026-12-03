@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════════════
+   Popover field shared styles (date + time pickers).
+   Used by PopoverDateField, PopoverTimeField.
+   ═══════════════════════════════════════════════════════════ */
+
+.popover-control {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.popover-input {
+  flex: 1;
+  padding-right: 13px;
+}
+
+.popover-trigger {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  background: var(--panel-2);
+  color: var(--muted);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background var(--ease-fast);
+}
+
+.popover-trigger:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--violet);
+}
+
+.popover-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ─── Panel ─── */
+
+.popover-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  /* Above modal backdrop (100) and sticky TopBar (60) so the calendar/time
+     popup is never hidden behind layered UI. */
+  z-index: 200;
+  background: var(--drawer);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-md, var(--radius-sm));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  padding: 12px;
+  animation: popover-pop 0.14s ease-out;
+}
+
+@keyframes popover-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Calendar ─── */
+
+.popover-cal {
+  width: 280px;
+}
+
+/* Month / year dropdowns in the header — read as the title text until
+   hovered, with a small caret so they show they can be changed. */
+.popover-cal-dd {
+  position: relative;
+}
+
+.popover-cal-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 3px 18px 3px 6px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888da3'/%3E%3C/svg%3E")
+    no-repeat right 5px center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color var(--ease-fast),
+    background-color var(--ease-fast);
+}
+
+.popover-cal-select:hover,
+.popover-cal-select:focus-visible,
+.popover-cal-select[aria-expanded='true'] {
+  border-color: var(--faint);
+  background-color: var(--panel-2);
+}
+
+/* The open list: six options tall (6 × 30px + padding), scrolling the rest. */
+.popover-cal-dd-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  min-width: 100%;
+  max-height: calc(6 * 30px + 8px);
+  overflow-y: auto;
+  /* Scrolling settles on whole rows, so six options always show in full. */
+  scroll-snap-type: y mandatory;
+  scroll-padding: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--drawer);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.popover-cal-dd-list > li {
+  scroll-snap-align: start;
+}
+
+.popover-cal-dd-opt {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.popover-cal-dd-opt:hover {
+  background: var(--panel-2);
+}
+
+.popover-cal-dd-opt.is-selected {
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.popover-cal-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  margin-top: 6px;
+  border-top: 1px solid var(--faint);
+}
+
+.popover-cal-today {
+  padding: 4px 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--violet);
+  background: transparent;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: border-color var(--ease-fast);
+}
+
+.popover-cal-today:hover {
+  border-color: var(--violet);
+}
+
+.popover-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 10px;
+}
+
+.popover-cal-title {
+  display: flex;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.popover-nav {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.popover-nav:hover {
+  color: var(--text);
+  border-color: var(--faint);
+}
+
+.popover-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--faint);
+  margin-bottom: 4px;
+}
+
+.popover-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.popover-cal-day {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    background var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.popover-cal-day:hover {
+  background: var(--panel-2);
+}
+
+.popover-cal-day.is-outside {
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.popover-cal-day.is-today {
+  border-color: var(--faint);
+}
+
+.popover-cal-day.is-selected {
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  border-color: transparent;
+}
+
+/* ─── Time picker ─── */
+
+.popover-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+}
+
+.popover-time-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+}
+
+.popover-time-val {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--text);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  min-width: 36px;
+  text-align: center;
+}
+
+.popover-time-val-active {
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.popover-time-sep {
+  font-size: var(--fs-md, var(--fs-base));
+  color: var(--text);
+  padding: 0 4px;
+}
+
+.popover-time-mer {
+  margin-left: 4px;
+}
+
+.popover-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: color var(--ease-fast);
+}
+
+.popover-step:hover {
+  color: var(--violet);
+}

@@ -1,0 +1,128 @@
+.app-shell {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Global back control — a boxed arrow at the top-left of the page area. */
+.page-back-btn {
+  align-self: flex-start;
+  margin: 18px 0 0 var(--sp-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: 9px;
+  font-size: 20px;
+  line-height: 1;
+  /* Light grey to match the sidebar collapse icon (.rail-collapse). */
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.page-back-btn:hover {
+  color: var(--text);
+  border-color: var(--mint);
+  background: var(--panel-2);
+}
+
+.content-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* The trailing space clears the assistant FAB, which is fixed to the
+     bottom-right at 24px with a ~56px bubble and a label beneath it. At the
+     old 40px the last row of a form — typically the right-aligned Submit —
+     sat underneath the bubble and could not be read, even though the FAB
+     passes clicks through. Scrolling to the end now always frees it. */
+  padding: 26px 0 var(--fab-clearance, 132px);
+}
+
+/* ─── Fade under the top bar ───
+ * Once the page has scrolled (.is-scrolled, set in DashboardLayout.tsx),
+ * content moving up under the top bar dissolves into the real page
+ * background — no tinted strip, so it reads the same over the background
+ * glows and in every theme and skin. Off at rest, so the top of an unscrolled
+ * page is never dimmed.
+ *
+ * Dissolve only, no blur: a backdrop-filter band inside a masked scroller can
+ * only sample the scroller's own content, so it painted a blurred copy over
+ * the sharp one and text and panels got brighter towards the top. */
+
+/* The dissolve: the scroller's content fades out over its top 64px on an
+   eased curve (not a straight ramp, which reads as a hard band). */
+.content-scroll {
+  --fade-mask: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgb(0 0 0 / 0.08) 8px,
+    rgb(0 0 0 / 0.25) 18px,
+    rgb(0 0 0 / 0.5) 30px,
+    rgb(0 0 0 / 0.75) 42px,
+    rgb(0 0 0 / 0.93) 54px,
+    #000 64px
+  );
+}
+.content-scroll.is-scrolled {
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+}
+
+/* A mask clips everything painted inside it to this box — including fixed
+   overlays a page renders inline (the v2 modals) rather than portalling to
+   <body>. Drop it while one is open so the backdrop still covers the screen. */
+.content-scroll:has(.v2-overlay) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* Width tracks the viewport rather than sitting at a fixed pixel cap. The old
+   fixed caps (1200/1400/1060px) left a growing band of dead space on wide or
+   OS-scaled displays, because `margin: 0 auto` just centred the cap. `min()`
+   keeps the comfortable reading measure on normal screens while letting the
+   content actually use a large one. */
+.content-wrap {
+  width: 100%;
+  max-width: min(var(--content-max-width), 100%);
+  margin: 0 auto;
+  padding: 0 var(--sp-xl);
+}
+
+/* Table-heavy pages take essentially the whole shell. */
+.content-wrap:has(.wide-page) {
+  max-width: 100%;
+}
+
+/* The flex row widens the *column* when the rail collapses, but `max-width`
+   above caps the content inside it, and `margin: 0 auto` turns the reclaimed
+   width into symmetric dead margin — so on a display wider than the cap,
+   collapsing the rail changed nothing visible. Lift the cap in step with the
+   rail so the space actually reaches the content.
+
+   Untransitioned on purpose: the wrap's flex-basis transition already carries
+   the motion, and animating max-width here would relayout the whole content
+   area a second time in parallel with it. */
+.shell-body:has(.sidebar-wrap:not(.expanded)) .content-wrap:not(:has(.wide-page)) {
+  max-width: min(
+    calc(var(--content-max-width) + var(--sidebar-width) - var(--sidebar-width-collapsed)),
+    100%
+  );
+}

@@ -1,0 +1,415 @@
+/* The rail sits in normal flow and occupies real width, so opening it pushes
+   the page content across rather than covering it.
+
+   flex-basis is a layout property, so this transition does relayout the
+   content beside it for its duration. That is the point here — the content is
+   meant to move with the rail. It is kept to this one property on this one
+   element: the earlier version also animated max-width on .content-wrap and
+   width/padding on the rail and every label at once, which is what made
+   hovering feel like the page was dragging. */
+.sidebar-wrap {
+  position: relative;
+  flex: 0 0 var(--sidebar-width);
+  transition: flex-basis var(--ease-rail);
+}
+
+/* Width follows `expanded`, so hover widens the rail and the content moves
+   with it. `collapsed` (the pin) is kept as a separate class for the layout
+   rules that care about the pinned state rather than the visual one. */
+.sidebar-wrap:not(.expanded) {
+  flex-basis: var(--sidebar-width-collapsed);
+}
+
+.sidebar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  border-right: 1px solid var(--faint);
+  /* The same glass the cards use — --card-bg over a blur — so the rail belongs
+     to the surface language of the rest of the site rather than reading as a
+     solid grey panel bolted to the edge.
+
+     The blur is what makes this safe: the rail overlaps the content edge
+     mid-transition while the wrap is still resizing, and diffusing what is
+     behind keeps that from reading as bleed-through.
+
+     The chaos and waige skins set their own flat backgrounds; the blur is
+     cleared for them below so it does not sit under an opaque fill. */
+  background: var(--card-bg);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  /* Constant in both states — see the note further down. The rows carry the
+     rest of the inset so no row geometry changes as the rail resizes. */
+  padding: 16px 8px;
+  overflow-y: auto;
+  /* Explicit: this is what clips the labels while the rail is narrower than
+     them. Without it, rows that overflow a minimised rail would raise a
+     horizontal scrollbar instead of being cropped. */
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.2s;
+  /* Cleaner scrollbar — no dark track, thin thumb that matches the theme.
+     Only appears when the mouse is over the sidebar so the rail reads clean. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+/* Light mode gets the same barely-there wash dark mode has.
+ *
+ * The difference was entirely in --card-bg: white at 5%/2% in dark, which is
+ * what makes the rail read as glass there, but 78%/55% in light — effectively
+ * opaque. Using the token directly gave two completely different surfaces
+ * from one declaration.
+ *
+ * These are the dark-mode alphas with a white tint, so the rail is carried by
+ * the blur and the ambient blob behind it rather than by a painted panel. */
+body.light .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.08)
+  );
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.sidebar:hover {
+  scrollbar-color: var(--faint) transparent;
+}
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.sidebar:hover::-webkit-scrollbar-thumb {
+  background: var(--faint);
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-surface);
+}
+
+/* ─── Collapsed state ─── */
+
+/* ─── Collapsed: icon-only ─── */
+
+/* No padding override here any more. The rail's side padding used to drop
+   14px -> 8px when minimised, untransitioned, so every row's left edge — and
+   with it the active row's grey box — jumped 6px sideways at frame 0 while
+   the rail was still mid-animation. .sidebar now carries a constant 8px
+   and .nav-item supplies the rest of the inset, so nothing about the row's
+   geometry changes between the two states. */
+
+/* Labels stay in normal flow and stay mounted. They never wrap or re-layout
+ * during the rail's width animation — they simply fade and slide, and the
+ * rail's own `overflow: hidden` clips whatever does not fit yet.
+ *
+ * The rules that made this flicker before, both now removed: `display: none`
+ * (not animatable, so full-width text appeared instantly inside a 60px rail)
+ * and `word-break: break-word` on .nav-label (which let that text wrap onto
+ * stacked lines before the rail caught up). Clipping belongs on the rail, not
+ * on the text.
+ */
+/* Shares --ease-rail with the width, so the fade runs for exactly as long as
+ * the rail's movement: the text is still arriving right up to the moment the
+ * rail reaches full width, and still leaving right up to the moment it reaches
+ * 60px. A shorter fade finished early, leaving fully-opaque text sitting in a
+ * rail that was visibly still moving. Both must stay on the same token. */
+.rail-label,
+.nav-label,
+.nav-chev {
+  opacity: 1;
+  transform: translateX(0);
+  /* Named properties only — never `all`, which would sweep in the width and
+     colour changes these elements also undergo and animate them too. */
+  transition: opacity var(--ease-rail), transform var(--ease-rail),
+    color var(--ease-fast);
+}
+
+.sidebar-wrap:not(.expanded) .rail-label,
+.sidebar-wrap:not(.expanded) .nav-label,
+.sidebar-wrap:not(.expanded) .nav-chev {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+}
+
+/* Submenus are whole rows, so unlike the labels they must actually give up
+ * their vertical space in the icon rail. They collapse rather than disappear:
+ * `display: none` released that space at frame 0, so every row below an open
+ * group jumped upwards instantly while the rail was still mid-animation.
+ *
+ * grid-template-rows 1fr -> 0fr is the animatable way to collapse to nothing
+ * without hard-coding a height. The inner wrapper needs `min-height: 0` for
+ * the track to actually shrink past its content. */
+.nav-children-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--ease-rail), opacity var(--ease-rail);
+  opacity: 1;
+}
+
+.sidebar-wrap:not(.expanded) .nav-children-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-children-wrap > .nav-children {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Left-aligned in both states, never centred.
+ *
+ * `justify-content: center` cannot be used here: the labels stay in flow, so
+ * a minimised row is wider than the 60px rail, and centring an overflowing
+ * flex line pushes content off *both* edges — which dragged group icons
+ * (icon + label + chevron) left of leaf icons (icon + label). Keeping the row
+ * left-aligned puts the icon at the same offset regardless of what follows it,
+ * because .nav-icon is first in the row and flex-shrink: 0.
+ *
+ * The icon is centred in the minimised rail by shifting it, not by changing
+ * the row's padding: transform is composited, so the row's grey active
+ * background keeps one fixed geometry instead of being re-laid-out at a new
+ * one each frame. Rail padding 8 + row padding 16 + half the 18px icon = 33px,
+ * so -3px lands it on the 60px rail's 30px centre line. */
+.sidebar-wrap:not(.expanded) .nav-icon {
+  transform: translateX(-3px);
+}
+
+
+/* ─── Nav ─── */
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+}
+
+/* Holds the section label and the pin control on one line. */
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 6px;
+}
+
+.rail-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  /* Same reason as .nav-label: must not wrap while the rail is narrow. */
+  white-space: nowrap;
+}
+
+/* Pin / unpin.
+ *
+ * Hidden while the rail is minimised: at 60px there is no room beside the
+ * label, and the control is only meaningful once the rail is already open. It
+ * fades on the rail's own timing so it does not pop in ahead of the labels. */
+.rail-pin {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    opacity var(--ease-rail),
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background var(--ease-fast);
+}
+
+.sidebar-wrap:not(.expanded) .rail-pin {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rail-pin:hover {
+  color: var(--text);
+  border-color: var(--faint);
+  background: var(--panel-2);
+}
+
+/* Pinned reads as an active control, not just a pressed button. */
+.rail-pin.is-pinned {
+  color: var(--violet);
+  border-color: color-mix(in srgb, var(--violet) 40%, transparent);
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Padding is the SAME in both rail states, deliberately. It used to shrink
+     from 10px to 13px to centre the icon, which meant the active item's grey
+     box was being re-laid-out and repainted at a new size on every frame of
+     the rail's width animation — its rounded corners crawled and the fill
+     looked like it was lagging behind. The icon is nudged with `transform`
+     instead (see .nav-icon), which is composited and leaves this box alone. */
+  /* 6px absorbs the rail's old 14px side padding, which is now a constant 8px
+     — so the row sits where it always did while the rail's own geometry stays
+     fixed. */
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  border: none;
+  border-left: 2px solid transparent;
+  background: none;
+  font-family: inherit;
+  width: 100%;
+  text-align: left;
+  /* No transition on `background` in the base rule: this is the state the row
+     falls back to when the rail starts closing, and any duration here means
+     the grey fades out *over* the collapse instead of leaving with it — the
+     labels vanish and the fill trails behind them. The expanded rule below
+     supplies the fade-in; the fade-out is deliberately instant. */
+  transition: border-left-color var(--ease-rail);
+  color: var(--text);
+}
+
+/* The grey fill exists ONLY at full width.
+ *
+ * Both the active and hover fills are scoped to .expanded, so no filled box is
+ * ever painted while the rail is at 60px or in transit between the two. The
+ * fill is a rounded rectangle sized to the row, so drawing it against a box
+ * that is still resizing made its corners crawl and its edges lag the rail.
+ *
+ * The active row is not left unmarked while minimised: it keeps the violet
+ * left edge below, which is a 2px border rather than a filled shape and so
+ * does not visibly distort as the width moves. */
+.sidebar-wrap.expanded .nav-item:hover,
+.sidebar-wrap.expanded .nav-item.active {
+  background: var(--panel-2);
+}
+
+/* Row hover answers the cursor immediately. Only ever triggered once the rail
+   is open and at rest, so it never overlaps the width animation. */
+.sidebar-wrap.expanded .nav-item:hover {
+  transition: background var(--ease-fast),
+    border-left-color var(--ease-rail);
+}
+
+.nav-item.active {
+  border-left-color: var(--violet);
+}
+
+/* Fade IN only — the delay holds the fill off until the rail has finished
+ * widening. The fade OUT is not here: dropping .expanded falls back to the
+ * base .nav-item rule, which declares no background transition at all, so the
+ * grey leaves the instant the rail starts closing rather than lingering over
+ * it. Asymmetry is the point — late in, immediate out. */
+.sidebar-wrap.expanded .nav-item.active {
+  transition: background var(--ease-fast) var(--dur-rail),
+    border-left-color var(--ease-rail);
+}
+
+.nav-icon {
+  width: 18px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  transform: translateX(0);
+  /* transform on the rail's own timing so the icon glides to its minimised
+     position with the width rather than arriving before or after it. */
+  transition: color var(--ease-fast), transform var(--ease-rail);
+}
+
+.nav-item.active .nav-icon,
+.nav-item:hover .nav-icon {
+  color: var(--violet);
+}
+
+.nav-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.3;
+  /* Never wrap. While the rail is mid-animation the row is narrower than the
+     text, and wrapping there made labels break onto stacked lines that then
+     resolved as the rail caught up. The rail clips the overflow instead. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-item.active .nav-label,
+.nav-item:hover .nav-label {
+  color: var(--text);
+}
+
+/* ─── Collapsible group ─── */
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-parent {
+  position: relative;
+}
+
+.nav-chev {
+  flex-shrink: 0;
+  margin-left: 6px;
+  font-size: 8px;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.nav-chev.open {
+  transform: rotate(90deg);
+}
+
+.nav-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 14px;
+  /* Padding, not margin: this element is the collapsing grid track's content,
+     so padding shrinks away with it. A margin-top would sit outside the track
+     and leave a 2px gap behind after the collapse. */
+  padding-top: 2px;
+}
+
+/* Vertical padding only. Setting the horizontal padding here too made child
+   rows disagree with .nav-item's 16px, so their icons sat 6px left of every
+   parent row's — the columns did not line up. The indent that shows hierarchy
+   comes from .nav-children's padding-left, not from the row itself. */
+.nav-child {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* deeper-level children indent further so nesting reads */
+.nav-children--depth-2 {
+  padding-left: 14px;
+  border-left: 1px solid var(--faint);
+  margin-left: 8px;
+}
+
+.nav-child .nav-icon {
+  font-size: 12px;
+}

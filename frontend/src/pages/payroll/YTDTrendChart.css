@@ -1,0 +1,144 @@
+.ytd-trend {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-md, var(--radius-sm));
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+}
+
+.ytd-trend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ytd-trend-title {
+  margin: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.ytd-trend-back {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: border-color var(--ease-fast);
+}
+
+.ytd-trend-back:hover,
+.ytd-trend-back:focus-visible {
+  border-color: var(--violet);
+  outline: none;
+}
+
+/* Recharts sizes itself from the wrapper it injects, which defaults to a
+   300px box — force full width so the chart tracks the (wide) page. */
+.ytd-trend-chart > .recharts-responsive-container {
+  width: 100% !important;
+}
+
+.ytd-trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ytd-trend-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* Summary entries open their breakdown, so they look pressable. */
+.ytd-trend-legend-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), color var(--ease-fast);
+}
+
+.ytd-trend-legend-btn:hover,
+.ytd-trend-legend-btn:focus-visible {
+  color: var(--text);
+  border-color: var(--faint);
+  outline: none;
+}
+
+.ytd-trend-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Opaque on purpose: --panel is a near-transparent wash in dark mode, and the
+   lines behind the tooltip would otherwise read through it. --ink is the
+   theme's solid page colour in every skin, so the popup follows the theme. */
+.ytd-trend-tooltip {
+  background: var(--ink);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: var(--fs-sm);
+  font-family: var(--font-body);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ytd-trend-tooltip-label {
+  margin-bottom: 6px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.ytd-trend-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 2px 0;
+}
+
+.ytd-trend-tooltip-row.is-hovered {
+  font-weight: 700;
+}
+
+.ytd-trend-tooltip-total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--faint);
+  font-weight: 700;
+}
+
+.ytd-trend-tooltip-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  font-weight: 700;
+}
+
+.ytd-trend-tooltip-hint {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}

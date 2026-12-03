@@ -1,0 +1,25 @@
+/* Page-specific styles only */
+
+.oar-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.oar-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.oar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .oar-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,32 @@
+/* Team usernames strip — GET /v1/employees/team-members */
+
+.mt-usernames {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.mt-usernames-label {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.mt-username-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mt-username-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--violet) 35%, transparent);
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}

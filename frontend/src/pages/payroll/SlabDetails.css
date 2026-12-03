@@ -1,0 +1,9 @@
+/* Filter row for the slab details report. */
+
+.slab-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  max-width: 720px;
+}

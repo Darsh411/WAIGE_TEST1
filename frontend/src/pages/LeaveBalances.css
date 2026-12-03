@@ -1,0 +1,179 @@
+.leave-balances {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.leave-balances .view-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: var(--sp-xl);
+  flex-wrap: wrap;
+}
+
+.leave-balances .view-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--text);
+}
+
+.lb-date-badge {
+  font-size: var(--fs-xs);
+  color: var(--mint);
+  border: 1px solid color-mix(in srgb, var(--mint) 35%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+/* ─── Card list ─── */
+
+.lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ─── Row card ─── */
+
+.lb-row-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  transition:
+    border-color var(--ease-fast),
+    transform var(--ease-fast);
+}
+
+.lb-row-card:hover {
+  border-color: var(--violet);
+  transform: translateX(3px);
+}
+
+/* ─── Left: badge + name + bar ─── */
+
+.lb-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.lb-badge {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--on-accent);
+  background: var(--gradient-accent);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  flex-shrink: 0;
+}
+
+.lb-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.lb-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.lb-bar-track {
+  width: 100%;
+  height: 6px;
+  background: var(--faint);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.lb-bar-fill {
+  height: 100%;
+  background: var(--gradient-accent);
+  border-radius: var(--radius-pill);
+  transition: width 0.6s ease;
+}
+
+/* ─── Right: stat pills ─── */
+
+.lb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lb-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  min-width: 54px;
+}
+
+.lb-pill-highlight {
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+}
+
+.lb-pill-val {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-pill-key {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lb-mint {
+  color: var(--mint);
+}
+
+.lb-rose {
+  color: var(--rose);
+}
+
+.lb-balance {
+  color: var(--mint);
+  font-size: 16px;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .lb-row-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .lb-right {
+    justify-content: space-between;
+  }
+}

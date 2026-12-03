@@ -1,0 +1,273 @@
+/* ═══════════════════════════════════════════════════════════
+   Shared Form Field Styles
+   All form components use these base styles for consistency.
+   ═══════════════════════════════════════════════════════════ */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── Base input / select / date ─── */
+
+.form-control {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  outline: none;
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+  width: 100%;
+  color-scheme: dark;
+}
+
+/* One control height for every single-line field — inputs, selects, the date
+   and time pickers, and .readonly-field (shared.css), which uses the same
+   20px line box and padding. Side by side in a card they line up exactly
+   instead of differing by a few pixels per control type. */
+input.form-control,
+select.form-control {
+  box-sizing: border-box;
+  min-height: 42px;
+  line-height: 20px;
+}
+
+body.light .form-control {
+  color-scheme: light;
+}
+
+/* Themed as a matched pair, in step with the control's own color-scheme.
+   See the note in shared.css. */
+.form-control option {
+  background: var(--ink);
+  color: var(--text);
+}
+
+body.light .form-control option {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+.form-control:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.15);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-control::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.form-required {
+  margin-left: 4px;
+  color: var(--rose);
+}
+
+.form-control.is-invalid,
+.form-control.is-invalid:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.18);
+}
+
+.form-error {
+  font-size: var(--fs-xs);
+  color: var(--rose);
+}
+
+/* ─── Textarea ─── */
+
+.form-textarea {
+  font-family: var(--font-body);
+  resize: vertical;
+  min-height: 64px;
+  line-height: 1.5;
+}
+
+/* ─── Time input ─── */
+
+.form-time {
+  color-scheme: dark;
+}
+
+body.light .form-time {
+  color-scheme: light;
+}
+
+.form-time::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity var(--ease-fast);
+}
+
+.form-time::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* ─── Select specific ─── */
+
+.form-select {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  /* Follows the theme, like every other control. This used to be pinned to
+     `light` so the popup matched the black-on-white options below it — which
+     made every FormSelect open a light listbox in dark mode. */
+  color-scheme: dark;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888da3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+body.light .form-select {
+  color-scheme: light;
+}
+
+.form-select option {
+  background: var(--ink);
+  color: var(--text);
+}
+
+body.light .form-select option {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+/* ─── Date input ─── */
+
+.form-date {
+  color-scheme: dark;
+}
+
+body.light .form-date {
+  color-scheme: light;
+}
+
+.form-date::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity var(--ease-fast);
+}
+
+.form-date::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* ─── Toggle switch ─── */
+
+.form-toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--faint);
+  background: var(--panel-2);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.form-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted-surface);
+  transition:
+    left 0.2s,
+    background 0.2s;
+}
+
+.form-toggle.on {
+  background: var(--gradient-accent);
+  border-color: transparent;
+}
+
+.form-toggle.on::after {
+  left: 20px;
+  background: #fff;
+}
+
+.form-toggle-label {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* ─── Button styles ─── */
+
+/* Metrics deliberately match .cta-btn in styles/shared.css — the two classes
+   name the same button and must stay the same size. See the note there. */
+.form-btn {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  min-height: 40px;
+  cursor: pointer;
+  transition:
+    transform var(--ease-fast),
+    filter var(--ease-fast);
+}
+
+.form-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.form-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.form-btn-primary {
+  background: var(--gradient-accent);
+  color: var(--on-accent);
+}
+
+/* Sits beside a primary button, so it must occupy the same box — the 1px
+   border would otherwise make it a pixel taller than its neighbour. */
+.form-btn-secondary {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--faint);
+  padding: 9px 19px;
+}
+
+.form-btn-secondary:hover {
+  border-color: var(--violet);
+}

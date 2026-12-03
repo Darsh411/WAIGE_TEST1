@@ -1,0 +1,89 @@
+/* Stacked: the prompt, then the accepted file types beneath it with a gap,
+   so the two lines read separately rather than running together. */
+.fdz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition:
+    border-color var(--ease-fast),
+    background var(--ease-fast);
+  min-width: 160px;
+  white-space: nowrap;
+}
+
+.fdz:hover,
+.fdz-active {
+  border-color: var(--violet);
+  background: var(--panel-2);
+}
+
+.fdz-compact {
+  min-width: auto;
+  padding: 6px 10px;
+}
+
+.fdz-input {
+  display: none;
+}
+
+.fdz-text {
+  font-size: var(--fs-xs);
+  color: var(--mint);
+}
+
+/* ─── Attached state ─── */
+
+.fdz-attached {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  min-width: 120px;
+}
+
+.fdz-name {
+  font-size: var(--fs-xs);
+  color: var(--mint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+  min-width: 0;
+}
+
+.fdz-remove {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.fdz-remove:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+.fdz-error {
+  font-size: var(--fs-xs);
+  color: var(--rose);
+}

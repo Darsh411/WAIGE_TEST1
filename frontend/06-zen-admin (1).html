@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>payazzure — admin console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0a0b0f;
+    --panel: rgba(255,255,255,.035);
+    --panel-2: rgba(255,255,255,.06);
+    --text: #ecedf3;
+    --muted: #888da3;
+    --faint: rgba(255,255,255,.08);
+    --violet: #a78bfa;
+    --mint: #5eead4;
+    --rose: #fb7185;
+    --glass: rgba(255,255,255,.05);
+    --card-bg: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    --on-accent: #0a0b0f;
+    --drawer: #0c0d12;
+    --grain-o: .035;
+    --blob-o: .3;
+    --blob-a: #6d28d9;
+    --blob-b: #0f766e;
+    --font-display: 'Instrument Serif', serif;
+    --font-body: 'JetBrains Mono', monospace;
+  }
+  /* font pairings — swap via the Aa dropdown in the top bar */
+  body[data-font="editorial"] { --font-display: 'Fraunces', serif; --font-body: 'Inter', sans-serif; }
+  body[data-font="grotesk"] { --font-display: 'Space Grotesk', sans-serif; --font-body: 'IBM Plex Sans', sans-serif; }
+  body[data-font="classic"] { --font-display: 'Playfair Display', serif; --font-body: 'Source Sans 3', sans-serif; }
+  /* text size (accessibility) — A / A+ / A++ in the top bar */
+  body.fs-lg .app { zoom: 1.12; }
+  body.fs-xl .app { zoom: 1.25; }
+  /* accent gradient themes — swap via the swatches in the top bar */
+  body[data-accent="ocean"] { --violet: #60a5fa; --mint: #34d399; --blob-a: #1d4ed8; --blob-b: #047857; }
+  body.light[data-accent="ocean"] { --violet: #2563eb; --mint: #0c9b6c; }
+  body[data-accent="saffron"] { --violet: #fb923c; --mint: #fbbf24; --blob-a: #c2410c; --blob-b: #92400e; }
+  body.light[data-accent="saffron"] { --violet: #ea580c; --mint: #b45309; }
+  body[data-accent="gold"] { --violet: #f0c96c; --mint: #c98a4b; --blob-a: #a16207; --blob-b: #713f12; }
+  body.light[data-accent="gold"] { --violet: #a16207; --mint: #854d0e; }
+  body[data-accent="maroon"] { --violet: #d63a52; --mint: #e0a458; --blob-a: #880015; --blob-b: #7a4a08; }
+  body.light[data-accent="maroon"] { --violet: #880015; --mint: #8a5a14; }
+  body.light {
+    --ink: #f6f6f9;
+    --panel: rgba(13,15,24,.03);
+    --panel-2: rgba(13,15,24,.06);
+    --text: #181a23;
+    --muted: #696e84;
+    --faint: rgba(13,15,24,.12);
+    --violet: #7857e0;
+    --mint: #0f9d8c;
+    --rose: #e11d48;
+    --glass: rgba(255,255,255,.6);
+    --card-bg: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.55));
+    --on-accent: #ffffff;
+    --drawer: #ffffff;
+    --grain-o: .05;
+    --blob-o: .14;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-body);
+    background: var(--ink); color: var(--text);
+    overflow: hidden;
+  }
+  .glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: var(--blob-o); }
+  .blob.a { width: 520px; height: 520px; background: var(--blob-a); top: -180px; left: -120px; }
+  .blob.b { width: 460px; height: 460px; background: var(--blob-b); bottom: -160px; right: -120px; }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--grain-o);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .app { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+
+  /* topbar */
+  .top { display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-bottom: 1px solid var(--faint); }
+  .menu-btn { display: none; background: var(--panel); border: 1px solid var(--faint); border-radius: 9px; width: 38px; height: 38px; color: var(--text); cursor: pointer; font-size: 15px; align-items: center; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .5px; font-size: 14px; }
+  .brand .gem { width: 12px; height: 12px; background: linear-gradient(135deg, var(--violet), var(--mint)); transform: rotate(45deg); border-radius: 2px; }
+  .brand .ai { color: var(--muted); font-weight: 400; }
+  .top .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .envchip { font-size: 11px; color: var(--mint); border: 1px solid color-mix(in srgb, var(--mint) 35%, transparent); border-radius: 999px; padding: 4px 11px; }
+  .mode-btn { background: var(--panel); border: 1px solid var(--faint); border-radius: 9px; width: 38px; height: 38px; color: var(--text); cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; transition: border-color .15s; }
+  .mode-btn:hover { border-color: var(--mint); }
+  .font-pick {
+    font-family: inherit; font-size: 11px; color: var(--text); background: var(--panel); border: 1px solid var(--faint);
+    border-radius: 9px; height: 38px; padding: 0 10px; cursor: pointer; outline: none; -webkit-appearance: none; appearance: none;
+    transition: border-color .15s; max-width: 170px;
+  }
+  .font-pick:hover, .font-pick:focus { border-color: var(--mint); }
+  @media (max-width: 560px) { .font-pick { max-width: 110px; font-size: 10px; } }
+  .accent-pick { display: flex; align-items: center; gap: 7px; padding: 0 4px; }
+  .swatch { width: 18px; height: 18px; border-radius: 50%; border: none; cursor: pointer; padding: 0; transition: transform .15s, box-shadow .15s; }
+  .swatch:hover { transform: scale(1.18); }
+  .swatch.on { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px var(--muted); }
+  .swatch.s-zen { background: linear-gradient(135deg, #a78bfa, #5eead4); }
+  .swatch.s-ocean { background: linear-gradient(135deg, #60a5fa, #34d399); }
+  .swatch.s-saffron { background: linear-gradient(135deg, #fb923c, #fbbf24); }
+  .swatch.s-gold { background: linear-gradient(135deg, #f0c96c, #c98a4b); }
+  .swatch.s-maroon { background: linear-gradient(135deg, #880015, #e0a458); }
+  @media (max-width: 560px) { .accent-pick { gap: 5px; } .swatch { width: 15px; height: 15px; } }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg,var(--violet),var(--mint)); display: grid; place-items: center; color: var(--on-accent); font-weight: 700; font-size: 12px; }
+
+  /* shell + collapsible rail */
+  .shell { flex: 1; display: flex; min-height: 0; }
+  .railwrap { position: relative; flex: 0 0 252px; transition: flex-basis .28s ease; z-index: 30; }
+  .rail {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 252px; border-right: 1px solid var(--faint); background: var(--panel);
+    display: flex; flex-direction: column; padding: 16px 14px; gap: 4px; min-height: 0; overflow-y: auto;
+    transition: width .28s ease, padding .28s ease, background .2s, box-shadow .2s;
+  }
+  .rail::-webkit-scrollbar { width: 6px; }
+  .rail::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 8px; }
+  .shell.collapsed .railwrap { flex-basis: 64px; }
+  .shell.collapsed .rail { width: 64px; padding: 16px 10px; }
+  .shell.collapsed .railwrap:hover .rail { width: 252px; padding: 16px 14px; background: var(--drawer); box-shadow: 24px 0 60px rgba(0,0,0,.3); }
+  .shell.collapsed .railwrap:not(:hover) .rail-label,
+  .shell.collapsed .railwrap:not(:hover) .nlabel { display: none; }
+  .shell.collapsed .railwrap:not(:hover) .nav-item { justify-content: center; padding: 8px 6px; }
+  .shell.collapsed .railwrap:not(:hover) .rail-collapse { width: 100%; }
+  .rail-collapse {
+    flex: 0 0 auto; align-self: flex-end; width: 38px; min-height: 34px; border-radius: 10px; border: 1px solid var(--faint); background: var(--panel);
+    color: var(--muted); cursor: pointer; font-size: 13px; font-family: inherit; transition: .15s; margin-bottom: 8px;
+  }
+  .rail-collapse:hover { color: var(--text); border-color: var(--mint); }
+  .rail-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding: 14px 4px 6px; }
+  .rail-label:first-of-type { padding-top: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+    transition: background .15s; border-left: 2px solid transparent;
+    background: none; border-top: none; border-right: none; border-bottom: none; font-family: inherit; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--panel-2); }
+  .nav-item.active { background: var(--panel-2); border-left-color: var(--violet); }
+  .nav-item .nicon { width: 18px; flex: 0 0 auto; text-align: center; font-size: 13px; color: var(--muted); transition: color .15s; }
+  .nav-item.active .nicon, .nav-item:hover .nicon { color: var(--violet); }
+  .nav-item .nlabel { font-size: 12.5px; color: var(--muted); transition: color .15s; white-space: nowrap; }
+  .nav-item.active .nlabel, .nav-item:hover .nlabel { color: var(--text); }
+  .rail-backdrop { display: none; }
+
+  /* content viewport */
+  .column { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .viewport { flex: 1; overflow-y: auto; padding: 26px 0 40px; }
+  .viewport::-webkit-scrollbar { width: 8px; }
+  .viewport::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 8px; }
+  .view-wrap { max-width: 860px; margin: 0 auto; padding: 0 28px; }
+  .view-head .crumb { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .view-head .crumb b { color: var(--text); font-weight: 500; }
+  .view-head .vtitle { font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 38px); font-weight: 400; margin-top: 10px; }
+  .view-head .vsub { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  /* cards */
+  .gcard {
+    margin-top: 18px; border: 1px solid var(--faint); border-radius: 16px;
+    background: var(--card-bg); backdrop-filter: blur(12px); overflow: hidden;
+  }
+  .gcard .ghead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--faint); }
+  .gcard .ghead .lbl { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .gcard .ghead .tag { font-size: 11px; color: var(--mint); white-space: nowrap; }
+  .gbody { padding: 18px; }
+  .caption { color: var(--muted); font-size: 12px; margin-top: 12px; line-height: 1.5; }
+  .grow { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--faint); font-size: 13px; }
+  .grow:last-child { border-bottom: none; }
+  .grow .k { color: var(--muted); }
+  .grow .v { font-weight: 500; text-align: right; }
+
+  /* settings row: label + description left, control right */
+  .setrow { display: flex; align-items: center; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--faint); }
+  .setrow:last-child { border-bottom: none; }
+  .setrow .sk { flex: 1; min-width: 0; }
+  .setrow .sk .sl { font-size: 13.5px; }
+  .setrow .sk .sd { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .setrow .sv { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+
+  /* toggle switch */
+  .switch { width: 40px; height: 22px; border-radius: 999px; border: 1px solid var(--faint); background: var(--panel-2); position: relative; cursor: pointer; transition: background .2s, border-color .2s; flex: 0 0 auto; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: left .2s, background .2s; }
+  .switch.on { background: linear-gradient(135deg, var(--violet), var(--mint)); border-color: transparent; }
+  .switch.on::after { left: 20px; background: #fff; }
+  .switch.locked { opacity: .55; cursor: not-allowed; }
+
+  /* inputs / selects */
+  .mfpill {
+    font-size: 12.5px; color: var(--text); background: var(--panel-2); border: 1px solid var(--faint);
+    border-radius: 999px; padding: 8px 13px; font-family: inherit; outline: none;
+  }
+  select.mfpill { cursor: pointer; -webkit-appearance: none; appearance: none; padding-right: 22px; }
+  .mfpill:focus { border-color: var(--violet); }
+  .mfrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .mfrow .mfpill { flex: 1; min-width: 110px; }
+  .mfsend {
+    flex: 0 0 auto; border: none; cursor: pointer; border-radius: 999px; padding: 8px 18px;
+    background: linear-gradient(135deg, var(--violet), var(--mint)); color: var(--on-accent); font-family: inherit;
+    font-size: 12.5px; font-weight: 700; transition: transform .15s, filter .15s;
+  }
+  .mfsend:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .mfconfirm { color: var(--mint); font-size: 12.5px; margin-top: 12px; font-weight: 500; line-height: 1.5; }
+
+  /* save row */
+  .saverow { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+
+  /* tables */
+  .tbl { margin-top: 4px; }
+  .trow { display: grid; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--faint); font-size: 12.5px; }
+  .trow:last-child { border-bottom: none; }
+  .trow.thead { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); padding: 4px 0 9px; }
+  .trow .tmut { color: var(--muted); }
+  .trow .tnum { text-align: right; font-weight: 500; }
+  .status-chip { font-size: 10px; letter-spacing: .5px; border-radius: 999px; padding: 3px 9px; border: 1px solid; white-space: nowrap; justify-self: start; }
+  .status-chip.ok { color: var(--mint); border-color: var(--mint); }
+  .status-chip.warn { color: var(--rose); border-color: var(--rose); }
+  .status-chip.dim { color: var(--muted); border-color: var(--faint); }
+  /* rich table — column picker + expandable rows */
+  .rtbl-bar { display: flex; justify-content: flex-end; margin-bottom: 6px; position: relative; }
+  .colpick-btn { font-family: inherit; font-size: 11px; color: var(--muted); background: var(--panel); border: 1px solid var(--faint); border-radius: 8px; padding: 6px 11px; cursor: pointer; transition: .15s; }
+  .colpick-btn:hover { color: var(--text); border-color: var(--mint); }
+  .colmenu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 190px;
+    background: var(--drawer); border: 1px solid var(--faint); border-radius: 12px; padding: 10px 13px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.35); display: none;
+  }
+  .colmenu.open { display: block; }
+  .colmenu .cm-title { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .colmenu label { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 5px 0; cursor: pointer; color: var(--text); }
+  .colmenu input[type="checkbox"] { accent-color: var(--violet); width: 14px; height: 14px; cursor: pointer; }
+  .rrow { cursor: pointer; transition: background .15s; }
+  .rrow:hover { background: var(--panel); }
+  .rrow .chev { color: var(--muted); font-size: 9px; transition: transform .2s, color .2s; }
+  .rrow.open .chev { transform: rotate(90deg); color: var(--violet); }
+  .rdetail { display: none; padding: 13px 14px 15px 28px; background: var(--panel); border-bottom: 1px solid var(--faint); }
+  .rdetail.open { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 18px; }
+  .rdetail .dk { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .rdetail .dv { font-size: 12.5px; margin-top: 3px; line-height: 1.5; }
+  .pgn { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  .pgn .pgbtns { display: flex; gap: 6px; }
+  .pgn button { font-family: inherit; font-size: 11.5px; color: var(--text); background: var(--panel); border: 1px solid var(--faint); border-radius: 8px; padding: 5px 11px; cursor: pointer; transition: .15s; }
+  .pgn button:hover { border-color: var(--mint); }
+
+  /* doc rows (downloads) */
+  .docrow {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--faint); border-radius: 12px;
+    margin-bottom: 8px; cursor: pointer; transition: border-color .15s, background .15s; background: var(--panel);
+    width: 100%; text-align: left; font-family: inherit;
+  }
+  .docrow:hover { border-color: var(--mint); background: var(--panel-2); }
+  .docrow:last-child { margin-bottom: 0; }
+  .docrow .dglyph { width: 26px; height: 26px; flex: 0 0 auto; border-radius: 7px; background: var(--panel-2); border: 1px solid var(--faint); display: grid; place-items: center; }
+  .docrow .dglyph .gem { width: 9px; height: 9px; background: linear-gradient(135deg, var(--violet), var(--mint)); transform: rotate(45deg); border-radius: 1px; }
+  .docrow .dbody { flex: 1; min-width: 0; }
+  .docrow .dname { font-size: 13px; color: var(--text); }
+  .docrow .dmeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .docrow .dmeta.dl { color: var(--mint); }
+  .docrow .ddl { color: var(--muted); font-size: 14px; transition: color .15s; flex: 0 0 auto; }
+  .docrow:hover .ddl { color: var(--mint); }
+
+  /* responsive */
+  @media (max-width: 860px) {
+    .top { padding: 12px 16px; }
+    .menu-btn { display: inline-flex; }
+    .railwrap, .shell.collapsed .railwrap { position: static; flex: 0 0 0; }
+    .rail-collapse { display: none; }
+    .rail {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: 272px;
+      background: var(--drawer); transform: translateX(-100%); transition: transform .3s ease;
+      box-shadow: 0 0 40px rgba(0,0,0,.5);
+    }
+    .shell.rail-open .rail { transform: translateX(0); }
+    .rail-backdrop {
+      display: block; position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.5);
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .shell.rail-open .rail-backdrop { opacity: 1; pointer-events: auto; }
+    .view-wrap { padding: 0 16px; }
+    .envchip { display: none; }
+    .setrow { flex-wrap: wrap; }
+    .trow { gap: 8px; font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="glow"><div class="blob a"></div><div class="blob b"></div></div>
+
+<div class="app">
+  <div class="top">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <div class="brand"><span class="gem"></span><b>payazzure</b><span class="ai">/ admin console</span></div>
+    <div class="right">
+      <span class="envchip">Production · IN</span>
+      <select class="font-pick" id="fontApp" aria-label="Font pairing" title="Font pairing">
+        <option value="zen">Aa · Instrument · Mono</option>
+        <option value="editorial">Aa · Fraunces · Inter</option>
+        <option value="grotesk">Aa · Grotesk · Plex</option>
+        <option value="classic">Aa · Playfair · Source</option>
+      </select>
+      <div class="accent-pick" role="radiogroup" aria-label="Accent gradient">
+        <button class="swatch s-zen on" data-accent="zen" title="Violet · Mint"></button>
+        <button class="swatch s-ocean" data-accent="ocean" title="Ocean — blue · emerald"></button>
+        <button class="swatch s-saffron" data-accent="saffron" title="Saffron — orange · amber"></button>
+        <button class="swatch s-gold" data-accent="gold" title="Gold — champagne · bronze"></button>
+        <button class="swatch s-maroon" data-accent="maroon" title="Maroon — #880015 · gold"></button>
+      </div>
+      <button class="mode-btn" id="fsApp" aria-label="Text size" title="Text size: default">A</button>
+      <button class="mode-btn" id="modeApp" aria-label="Toggle light mode" title="Light / dark">☀</button>
+      <div class="avatar">HR</div>
+    </div>
+  </div>
+
+  <div class="shell" id="shell">
+    <div class="rail-backdrop" id="railBackdrop"></div>
+    <div class="railwrap">
+      <aside class="rail" id="rail">
+        <button class="rail-collapse" id="railCollapse" aria-label="Collapse navigation" title="Collapse">«</button>
+        <div id="railNav"></div>
+      </aside>
+    </div>
+
+    <div class="column">
+      <div class="viewport" id="viewport"><div class="view-wrap" id="viewwrap"></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+gsap.to('.blob.a', { x: 60, y: 40, duration: 14, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+gsap.to('.blob.b', { x: -50, y: -30, duration: 18, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+/* ---------- primitives ---------- */
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+function gcard(label, tag) {
+  const c = el('div', 'gcard');
+  const h = el('div', 'ghead');
+  h.append(el('span', 'lbl', label), el('span', 'tag', tag || ''));
+  const b = el('div', 'gbody');
+  c.append(h, b);
+  c._body = b;
+  return c;
+}
+function growRow(k, v) {
+  const r = el('div', 'grow');
+  r.append(el('span', 'k', k), el('span', 'v', v));
+  return r;
+}
+function mkSwitch(on, locked) {
+  const s = el('button', 'switch' + (on ? ' on' : '') + (locked ? ' locked' : ''));
+  s.setAttribute('aria-pressed', String(!!on));
+  s.addEventListener('click', () => {
+    if (locked) return;
+    s.classList.toggle('on');
+    s.setAttribute('aria-pressed', String(s.classList.contains('on')));
+  });
+  return s;
+}
+function mkSelect(opts, val) {
+  const s = el('select', 'mfpill');
+  opts.forEach(o => { const op = el('option', null, o); op.value = o; if (o === val) op.selected = true; s.append(op); });
+  return s;
+}
+function mkInput(val, ph, type) {
+  const i = el('input', 'mfpill');
+  i.type = type || 'text';
+  if (val != null) i.value = val;
+  if (ph) i.placeholder = ph;
+  return i;
+}
+function setRow(label, desc, control) {
+  const r = el('div', 'setrow');
+  const k = el('div', 'sk');
+  k.append(el('div', 'sl', label));
+  if (desc) k.append(el('div', 'sd', desc));
+  r.append(k);
+  const v = el('div', 'sv');
+  if (control) v.append(control);
+  r.append(v);
+  return r;
+}
+function chip(text, cls) { return el('span', 'status-chip ' + (cls || 'dim'), text); }
+function tbl(widths, head, rows) {
+  const wrap = el('div', 'tbl');
+  const gtc = widths.join(' ');
+  const h = el('div', 'trow thead'); h.style.gridTemplateColumns = gtc;
+  head.forEach(c => h.append(el('span', null, c)));
+  wrap.append(h);
+  rows.forEach(cells => {
+    const tr = el('div', 'trow'); tr.style.gridTemplateColumns = gtc;
+    cells.forEach(c => {
+      if (c && c.nodeType) tr.append(c);
+      else tr.append(el('span', null, String(c)));
+    });
+    wrap.append(tr);
+  });
+  return wrap;
+}
+/* rich table: cols = [{key, label, width, on}], rows = [{cells:{key:v}, detail:[[k,v],…]}]
+   click a row to expand its full record; "Columns ▾" picks which columns show */
+function richTbl(cols, rows) {
+  const wrap = el('div', 'rtbl');
+  const bar = el('div', 'rtbl-bar');
+  const btn = el('button', 'colpick-btn', 'Columns ▾');
+  const menu = el('div', 'colmenu');
+  menu.append(el('div', 'cm-title', 'Show columns'));
+  bar.append(btn, menu);
+  const body = el('div');
+  wrap.append(bar, body);
+
+  cols.forEach(c => { if (c.on === undefined) c.on = true; });
+  cols.forEach(c => {
+    const lab = el('label');
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = c.on;
+    cb.addEventListener('change', () => {
+      if (!cb.checked && cols.filter(x => x.on).length <= 2) { cb.checked = true; return; }
+      c.on = cb.checked;
+      render();
+    });
+    lab.append(cb, document.createTextNode(c.label));
+    menu.append(lab);
+  });
+  btn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('open'); });
+  menu.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => menu.classList.remove('open'));
+
+  function render() {
+    while (body.firstChild) body.removeChild(body.firstChild);
+    const vis = cols.filter(c => c.on);
+    const gtc = '16px ' + vis.map(c => c.width).join(' ');
+    const h = el('div', 'trow thead'); h.style.gridTemplateColumns = gtc;
+    h.append(el('span'));
+    vis.forEach(c => h.append(el('span', null, c.label)));
+    body.append(h);
+    rows.forEach(r => {
+      const tr = el('div', 'trow rrow'); tr.style.gridTemplateColumns = gtc;
+      tr.append(el('span', 'chev', '▶'));
+      vis.forEach(c => {
+        const v = r.cells[c.key];
+        if (v && v.nodeType) tr.append(v.cloneNode(true));
+        else tr.append(el('span', null, v == null ? '—' : String(v)));
+      });
+      const det = el('div', 'rdetail');
+      (r.detail || []).forEach(([k, v]) => {
+        const cell = el('div');
+        cell.append(el('div', 'dk', k), el('div', 'dv', v));
+        det.append(cell);
+      });
+      tr.addEventListener('click', () => {
+        const open = tr.classList.toggle('open');
+        det.classList.toggle('open', open);
+      });
+      body.append(tr, det);
+    });
+  }
+  render();
+  return wrap;
+}
+
+function pgn(text) {
+  const p = el('div', 'pgn');
+  p.append(el('span', null, text));
+  const btns = el('div', 'pgbtns');
+  btns.append(el('button', null, '← Prev'), el('button', null, 'Next →'));
+  p.append(btns);
+  return p;
+}
+function saveRow(message) {
+  const wrap = el('div', 'saverow');
+  const btn = el('button', 'mfsend', 'Save changes');
+  const confirm = el('div', 'mfconfirm');
+  btn.addEventListener('click', () => {
+    confirm.textContent = message || 'Saved — applies from the next payroll cycle.';
+    gsap.fromTo(confirm, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'opacity,transform' });
+  });
+  wrap.append(btn, confirm);
+  return wrap;
+}
+function docRow(name, meta) {
+  const r = el('button', 'docrow');
+  const g = el('div', 'dglyph'); g.append(el('span', 'gem'));
+  const body = el('div', 'dbody');
+  const mt = el('div', 'dmeta', meta);
+  body.append(el('div', 'dname', name), mt);
+  r.append(g, body, el('span', 'ddl', '↓'));
+  r.addEventListener('click', () => {
+    const orig = mt.textContent;
+    mt.textContent = 'Downloading…'; mt.classList.add('dl');
+    setTimeout(() => { mt.textContent = orig; mt.classList.remove('dl'); }, 1400);
+  });
+  return r;
+}
+function viewHead(group, title, sub) {
+  const h = el('div', 'view-head');
+  const crumb = el('div', 'crumb');
+  crumb.append(document.createTextNode('ADMIN / ' + group + ' / '));
+  crumb.append(el('b', null, title));
+  h.append(crumb);
+  h.append(el('div', 'vtitle', title));
+  if (sub) h.append(el('div', 'vsub', sub));
+  return h;
+}
+
+/* ===================================================================
+   VIEWS — traditional enterprise admin configuration
+   =================================================================== */
+
+function buildCompany() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Organization', 'Company profile', 'Legal identity and financial-year settings for the registered entity.'));
+
+  const c1 = gcard('Legal entity', 'verified'); const b1 = c1._body;
+  b1.append(growRow('Legal name', 'PayAzzure Staffing Pvt Ltd'));
+  b1.append(growRow('CIN', 'U74999KA2019PTC128467'));
+  b1.append(growRow('PAN / TAN', 'AAGCP2841F · BLRP08821C'));
+  b1.append(growRow('GSTIN', '29AAGCP2841F1Z6 · Karnataka'));
+  b1.append(growRow('Registered office', 'Tower B, Outer Ring Road, Bengaluru 560103'));
+  b1.append(el('div', 'caption', 'Changes to legal identity require a verification cycle of 2–3 working days.'));
+  f.append(c1);
+
+  const c2 = gcard('Financial year & locale', ''); const b2 = c2._body;
+  b2.append(setRow('Financial year start', 'Statutory FY for tax computation and leave accrual', mkSelect(['April', 'January'], 'April')));
+  b2.append(setRow('Default currency', 'Display and payout currency', mkSelect(['INR ₹'], 'INR ₹')));
+  b2.append(setRow('Time zone', 'Used for attendance windows and scheduled jobs', mkSelect(['Asia/Kolkata (IST)'], 'Asia/Kolkata (IST)')));
+  b2.append(setRow('Date format', '', mkSelect(['DD MMM YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'], 'DD MMM YYYY')));
+  b2.append(saveRow('Company settings saved.'));
+  f.append(c2);
+  return f;
+}
+
+function buildEntities() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Organization', 'Entities & locations', 'Work locations drive Professional Tax region, holiday calendar and shift defaults.'));
+
+  const c1 = gcard('Locations', '6 active · click a row for the full record'); const b1 = c1._body;
+  const LOC = [
+    ['Bengaluru — HQ', 'Karnataka', 'KA slab', '178', 'active', '29AAGCP2841F1Z6', 'PT-KA-088213', 'Meera Kulkarni', 'Tower B, Outer Ring Road, Bengaluru 560103', '12 Mar 2019', 'General · Early'],
+    ['Mumbai', 'Maharashtra', 'MH slab', '84', 'active', '27AAGCP2841F1Z0', 'PT-MH-446120', 'Anita Desai', 'Unit 4, Andheri East, Mumbai 400069', '02 Aug 2021', 'General'],
+    ['Delhi NCR', 'Delhi', 'Exempt', '62', 'active', '07AAGCP2841F1Z4', '—', 'Imran Shaikh', 'Plot 18, Udyog Vihar, Gurugram 122016', '15 Jan 2022', 'General · Night'],
+    ['Chennai', 'Tamil Nadu', 'TN slab', '41', 'active', '33AAGCP2841F1Z8', 'PT-TN-901174', 'Anita Desai', 'Mount Road, Chennai 600002', '20 Jun 2022', 'General'],
+    ['Hyderabad', 'Telangana', 'TS slab', '33', 'active', '36AAGCP2841F1Z2', 'PT-TS-117540', 'Suresh Babu', 'HITEC City, Hyderabad 500081', '11 Apr 2023', 'General · Early'],
+    ['Kochi', 'Kerala', 'KL slab', '14', 'onboarding', '32AAGCP2841F1Z1', 'pending', 'Meera Kulkarni', 'Infopark, Kakkanad, Kochi 682042', '01 Jun 2026', 'General'],
+  ];
+  b1.append(richTbl(
+    [
+      { key: 'loc', label: 'Location', width: '1.7fr' },
+      { key: 'state', label: 'State', width: '1fr' },
+      { key: 'pt', label: 'PT region', width: '1fr' },
+      { key: 'hc', label: 'Headcount', width: '80px' },
+      { key: 'gstin', label: 'GSTIN', width: '1.4fr', on: false },
+      { key: 'mgr', label: 'Site manager', width: '1.2fr', on: false },
+      { key: 'status', label: 'Status', width: '110px' },
+    ],
+    LOC.map(([loc, state, pt, hc, status, gstin, ptreg, mgr, addr, since, shifts]) => ({
+      cells: { loc, state, pt, hc: el('span', 'tnum', hc), gstin, mgr, status: chip(status, status === 'active' ? 'ok' : 'dim') },
+      detail: [
+        ['Address', addr],
+        ['GSTIN', gstin],
+        ['PT registration', ptreg],
+        ['Site manager', mgr],
+        ['Operational since', since],
+        ['Shifts assigned', shifts],
+        ['Holiday calendar', state],
+      ],
+    }))
+  ));
+  b1.append(pgn('6 of 6 locations'));
+  f.append(c1);
+
+  const c2 = gcard('Add location', ''); const b2 = c2._body;
+  const row = el('div', 'mfrow');
+  const name = mkInput('', 'Location name');
+  const state = mkSelect(['Karnataka', 'Maharashtra', 'Delhi', 'Tamil Nadu', 'Telangana', 'Kerala', 'West Bengal'], 'Karnataka');
+  const add = el('button', 'mfsend', 'Add');
+  row.append(name, state, add);
+  b2.append(row);
+  const confirm = el('div', 'mfconfirm');
+  add.addEventListener('click', () => {
+    confirm.textContent = (name.value || 'New location') + ' added — PT region and holiday calendar assigned from state.';
+    gsap.fromTo(confirm, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'opacity,transform' });
+  });
+  b2.append(confirm);
+  f.append(c2);
+  return f;
+}
+
+function buildDepartments() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Organization', 'Departments & grades', 'Org structure used for approvals, reporting and CTC banding.'));
+
+  const c1 = gcard('Departments', '5'); const b1 = c1._body;
+  b1.append(tbl(['1.6fr', '1.4fr', '1fr', '80px'],
+    ['Department', 'Head', 'Grades', 'Headcount'],
+    [
+      ['Field Operations', 'Meera Kulkarni', 'G1 – G3', el('span', 'tnum', '186')],
+      ['Warehouse', 'Suresh Babu', 'G1 – G3', el('span', 'tnum', '98')],
+      ['Retail', 'Anita Desai', 'G1 – G4', el('span', 'tnum', '74')],
+      ['Logistics', 'Imran Shaikh', 'G2 – G4', el('span', 'tnum', '38')],
+      ['Corporate', 'Vijay Raman', 'G3 – G6', el('span', 'tnum', '16')],
+    ]));
+  f.append(c1);
+
+  const c2 = gcard('Grade bands', 'CTC ranges'); const b2 = c2._body;
+  b2.append(tbl(['70px', '1.6fr', '1.4fr'],
+    ['Grade', 'Band', 'Annual CTC range'],
+    [
+      ['G1', 'Associate', '₹2.4L – ₹4.2L'],
+      ['G2', 'Senior associate', '₹3.6L – ₹6.0L'],
+      ['G3', 'Team lead', '₹5.4L – ₹9.0L'],
+      ['G4', 'Manager', '₹8.4L – ₹14.0L'],
+      ['G5', 'Senior manager', '₹13.0L – ₹22.0L'],
+      ['G6', 'Director', '₹20.0L+'],
+    ]));
+  b2.append(el('div', 'caption', 'Offers outside the band require Super admin override and are flagged in the audit log.'));
+  f.append(c2);
+  return f;
+}
+
+function buildFields() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Workforce', 'Employee fields', 'What must be captured before an employee can enter a payroll run.'));
+
+  const c1 = gcard('Mandatory at onboarding', ''); const b1 = c1._body;
+  b1.append(setRow('PAN', 'Required for TDS — cannot be disabled', mkSwitch(true, true)));
+  b1.append(setRow('Aadhaar', 'Masked at rest; used for EPFO e-KYC', mkSwitch(true)));
+  b1.append(setRow('UAN (Provident Fund)', 'Auto-generated via EPFO if absent', mkSwitch(true)));
+  b1.append(setRow('Bank account proof', 'Penny-drop validated before first payout', mkSwitch(true)));
+  b1.append(setRow('Driving licence', 'Only for logistics deployments', mkSwitch(false)));
+  f.append(c1);
+
+  const c2 = gcard('Custom fields', '3 defined'); const b2 = c2._body;
+  b2.append(tbl(['1.6fr', '1fr', '1.2fr', '100px'],
+    ['Field', 'Type', 'Applies to', 'Status'],
+    [
+      ['Client deployment code', 'Text', 'All employees', chip('active', 'ok')],
+      ['Uniform size', 'Dropdown', 'Field Ops, Retail', chip('active', 'ok')],
+      ['Two-wheeler ownership', 'Yes / No', 'Logistics', chip('draft', 'dim')],
+    ]));
+  const row = el('div', 'mfrow');
+  const fname = mkInput('', 'New field name');
+  const ftype = mkSelect(['Text', 'Number', 'Date', 'Dropdown', 'Yes / No'], 'Text');
+  const add = el('button', 'mfsend', 'Add field');
+  row.append(fname, ftype, add);
+  b2.append(row);
+  const confirm = el('div', 'mfconfirm');
+  add.addEventListener('click', () => {
+    confirm.textContent = (fname.value || 'Field') + ' added as draft — publish from this screen when ready.';
+    gsap.fromTo(confirm, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'opacity,transform' });
+  });
+  b2.append(confirm);
+  f.append(c2);
+  return f;
+}
+
+function buildOnboarding() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Workforce', 'Onboarding', 'Probation rules and the steps every new joiner walks through.'));
+
+  const c1 = gcard('Probation & confirmation', ''); const b1 = c1._body;
+  b1.append(setRow('Probation period', 'Applies to G1 – G3 hires', mkSelect(['3 months', '6 months', 'None'], '6 months')));
+  b1.append(setRow('Auto-confirm at probation end', 'Otherwise requires manager sign-off', mkSwitch(false)));
+  b1.append(setRow('Notice period during probation', '', mkSelect(['7 days', '15 days', '30 days'], '15 days')));
+  b1.append(setRow('Notice period post confirmation', '', mkSelect(['30 days', '60 days', '90 days'], '30 days')));
+  b1.append(saveRow('Probation rules saved.'));
+  f.append(c1);
+
+  const c2 = gcard('Onboarding checklist', 'runs in order'); const b2 = c2._body;
+  b2.append(setRow('Offer letter e-sign', 'Aadhaar OTP based', mkSwitch(true)));
+  b2.append(setRow('KYC verification', 'PAN + Aadhaar + photo match', mkSwitch(true)));
+  b2.append(setRow('Bank account validation', 'Penny drop, retried up to 3 times', mkSwitch(true)));
+  b2.append(setRow('UAN generation / linking', 'EPFO API', mkSwitch(true)));
+  b2.append(setRow('ESIC registration', 'Only when gross ≤ ₹21,000', mkSwitch(true)));
+  b2.append(setRow('Welcome kit dispatch', 'Physical kit to deployment location', mkSwitch(false)));
+  f.append(c2);
+  return f;
+}
+
+function buildPaySchedule() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Payroll', 'Pay schedule', 'When payroll runs, locks and pays out.'));
+
+  const c1 = gcard('Pay cycle', 'monthly'); const b1 = c1._body;
+  b1.append(setRow('Frequency', '', mkSelect(['Monthly'], 'Monthly')));
+  b1.append(setRow('Attendance cutoff', 'Attendance after this date rolls to next cycle', mkSelect(['21st', '23rd', '25th'], '21st')));
+  b1.append(setRow('Payroll lock', 'No input changes after lock; unlock needs Super admin', mkSelect(['24th', '25th', '26th'], '25th')));
+  b1.append(setRow('Pay day', '', mkSelect(['Last working day', '1st of next month', '5th of next month'], 'Last working day')));
+  b1.append(setRow('Arrears handling', 'Late inputs are paid as arrears', mkSelect(['Next cycle', 'Off-cycle run'], 'Next cycle')));
+  b1.append(saveRow('Pay schedule saved — effective from the July 2026 run.'));
+  f.append(c1);
+
+  const c2 = gcard('Off-cycle runs', ''); const b2 = c2._body;
+  b2.append(setRow('Allow off-cycle runs', 'Full & final, bonuses, corrections', mkSwitch(true)));
+  b2.append(setRow('Approval required', 'Payroll admin initiates, Super admin approves', mkSwitch(true)));
+  b2.append(setRow('Full & final auto-trigger', 'Starts F&F when exit date is confirmed', mkSwitch(true)));
+  f.append(c2);
+  return f;
+}
+
+function buildComponents() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Payroll', 'Salary components', 'Earnings and deductions that make up every salary structure.'));
+
+  const c1 = gcard('Earnings', '5 components'); const b1 = c1._body;
+  b1.append(tbl(['1.6fr', '1.3fr', '90px', '100px'],
+    ['Component', 'Basis', 'Taxable', 'Status'],
+    [
+      ['Basic', '50% of CTC', 'Yes', chip('active', 'ok')],
+      ['House Rent Allowance', '50% of Basic', 'Partial', chip('active', 'ok')],
+      ['Special Allowance', 'Balancing figure', 'Yes', chip('active', 'ok')],
+      ['Conveyance Allowance', 'Fixed ₹1,600 / month', 'Yes', chip('active', 'ok')],
+      ['Leave Travel Allowance', 'Fixed ₹2,000 / month', 'Exempt*', chip('active', 'ok')],
+    ]));
+  b1.append(el('div', 'caption', '*LTA exemption applies against claims, twice in a block of four years.'));
+  f.append(c1);
+
+  const c2 = gcard('Deductions', '4 components'); const b2 = c2._body;
+  b2.append(tbl(['1.6fr', '1.3fr', '1.2fr'],
+    ['Component', 'Basis', 'Applies when'],
+    [
+      ['EPF — employee', '12% of Basic', 'Always'],
+      ['Professional Tax', 'State slab', 'Per work location'],
+      ['TDS', 'Regime-based projection', 'Taxable income > threshold'],
+      ['ESI — employee', '0.75% of gross', 'Gross ≤ ₹21,000'],
+    ]));
+  f.append(c2);
+
+  const c3 = gcard('Add component', ''); const b3 = c3._body;
+  const row = el('div', 'mfrow');
+  const cname = mkInput('', 'Component name');
+  const ckind = mkSelect(['Earning', 'Deduction', 'Reimbursement'], 'Earning');
+  const cbasis = mkSelect(['Fixed amount', '% of Basic', '% of CTC'], 'Fixed amount');
+  const add = el('button', 'mfsend', 'Add');
+  row.append(cname, ckind, cbasis, add);
+  b3.append(row);
+  const confirm = el('div', 'mfconfirm');
+  add.addEventListener('click', () => {
+    confirm.textContent = (cname.value || 'Component') + ' created as draft — assign to grades before it takes effect.';
+    gsap.fromTo(confirm, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'opacity,transform' });
+  });
+  b3.append(confirm);
+  f.append(c3);
+  return f;
+}
+
+function buildStatutory() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Payroll', 'Statutory', 'EPF, ESI, Professional Tax and TDS configuration.'));
+
+  const c1 = gcard('Provident Fund (EPF)', 'EPFO linked'); const b1 = c1._body;
+  b1.append(setRow('Employer contribution', 'Split as EPS 8.33% + EPF 3.67%', mkSelect(['12% of Basic'], '12% of Basic')));
+  b1.append(setRow('Restrict to wage ceiling', 'Compute on ₹15,000 ceiling where Basic exceeds it', mkSwitch(true)));
+  b1.append(setRow('Include employer EPF in CTC', '', mkSwitch(true)));
+  b1.append(setRow('VPF (voluntary) enrolment', 'Employees can raise their own contribution', mkSwitch(true)));
+  f.append(c1);
+
+  const c2 = gcard('ESI', ''); const b2 = c2._body;
+  b2.append(setRow('ESI applicable', 'Gross ≤ ₹21,000 · employee 0.75%, employer 3.25%', mkSwitch(true)));
+  b2.append(setRow('Continue till contribution period end', 'Even if gross crosses the threshold mid-period', mkSwitch(true)));
+  f.append(c2);
+
+  const c3 = gcard('Professional Tax', 'by state'); const b3 = c3._body;
+  b3.append(tbl(['1.4fr', '1.6fr', '110px'],
+    ['State', 'Slab', 'Status'],
+    [
+      ['Karnataka', '₹200 / month above ₹15,000', chip('active', 'ok')],
+      ['Maharashtra', '₹200 (₹300 in Feb) above ₹10,000', chip('active', 'ok')],
+      ['Tamil Nadu', 'Half-yearly slab', chip('active', 'ok')],
+      ['Telangana', '₹200 / month above ₹20,000', chip('active', 'ok')],
+      ['Delhi', 'Not levied', chip('exempt', 'dim')],
+    ]));
+  f.append(c3);
+
+  const c4 = gcard('Income tax (TDS)', ''); const b4 = c4._body;
+  b4.append(setRow('Default regime for new joiners', 'Employees can switch until the January window', mkSelect(['New regime', 'Old regime'], 'New regime')));
+  b4.append(setRow('Monthly TDS projection', 'Recompute projection every run', mkSwitch(true)));
+  b4.append(setRow('Auto-generate Form 16', 'After Q4 filing is acknowledged', mkSwitch(true)));
+  b4.append(saveRow('Statutory settings saved.'));
+  f.append(c4);
+  return f;
+}
+
+function buildBanking() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Payroll', 'Banking & payouts', 'Where salaries are paid from and how the bank file is produced.'));
+
+  const c1 = gcard('Payout account', 'primary'); const b1 = c1._body;
+  b1.append(growRow('Bank', 'HDFC Bank — current account •••• 8839'));
+  b1.append(growRow('IFSC', 'HDFC0000123 · Bengaluru main branch'));
+  b1.append(setRow('Payment mode', '', mkSelect(['NEFT', 'IMPS', 'RTGS (> ₹2L)'], 'NEFT')));
+  b1.append(setRow('Retry failed transfers', 'Up to 2 retries before flagging for manual payout', mkSwitch(true)));
+  f.append(c1);
+
+  const c2 = gcard('Bank advice file', ''); const b2 = c2._body;
+  b2.append(setRow('Format', '', mkSelect(['HDFC ENet (XLSX)', 'Generic CSV', 'SFTP H2H'], 'HDFC ENet (XLSX)')));
+  b2.append(setRow('Generate after payroll lock', 'File appears under Bulk downloads in the employee portal admin', mkSwitch(true)));
+  b2.append(setRow('Include checksum row', 'Required by treasury', mkSwitch(true)));
+  b2.append(saveRow('Banking settings saved.'));
+  f.append(c2);
+  return f;
+}
+
+function buildLeavePolicies() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Time off', 'Leave policies', 'Quotas, accrual and carry-forward for FY 2026-27.'));
+
+  const c1 = gcard('Leave types', '3 active'); const b1 = c1._body;
+  b1.append(tbl(['1.5fr', '70px', '1fr', '1.1fr', '1fr'],
+    ['Type', 'Quota', 'Accrual', 'Carry-forward', 'Encashment'],
+    [
+      ['Casual Leave (CL)', '12', 'Monthly', 'None', 'No'],
+      ['Sick Leave (SL)', '8', 'Upfront', 'None', 'No'],
+      ['Earned Leave (EL)', '18', 'Monthly', 'Up to 30 days', 'On exit'],
+    ]));
+  b1.append(el('div', 'caption', 'EL encashment on exit: Basic ÷ 30 × days, capped at 30 days.'));
+  f.append(c1);
+
+  const c2 = gcard('Edit policy', ''); const b2 = c2._body;
+  const row = el('div', 'mfrow');
+  const type = mkSelect(['Casual Leave (CL)', 'Sick Leave (SL)', 'Earned Leave (EL)'], 'Casual Leave (CL)');
+  const quota = mkInput('', 'Annual quota (days)', 'number');
+  const save = el('button', 'mfsend', 'Save');
+  row.append(type, quota, save);
+  b2.append(row);
+  const confirm = el('div', 'mfconfirm');
+  save.addEventListener('click', () => {
+    confirm.textContent = type.value + ' quota set to ' + (quota.value || '12') + ' days — effective next accrual cycle · 412 employees affected.';
+    gsap.fromTo(confirm, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'opacity,transform' });
+  });
+  b2.append(confirm);
+  f.append(c2);
+
+  const c3 = gcard('Rules', ''); const b3 = c3._body;
+  b3.append(setRow('Allow negative balance', 'Leave beyond balance becomes loss of pay', mkSwitch(false)));
+  b3.append(setRow('Sandwich rule', 'Weekends between leave days count as leave', mkSwitch(true)));
+  b3.append(setRow('Auto-approve SL ≤ 1 day', '', mkSwitch(true)));
+  b3.append(setRow('Half-day leave', '', mkSwitch(true)));
+  b3.append(setRow('Approval — level 1', 'Reminder after 24h, escalates after 48h', mkSelect(['Reporting manager', 'HR ops'], 'Reporting manager')));
+  b3.append(setRow('Approval — level 2 for > 3 days', '', mkSelect(['HR ops', 'Department head', 'None'], 'HR ops')));
+  f.append(c3);
+  return f;
+}
+
+function buildHolidays() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Time off', 'Holiday calendars', 'State-wise calendars assigned by work location.'));
+
+  const c1 = gcard('Karnataka · 2026', '10 holidays'); const b1 = c1._body;
+  b1.append(tbl(['1.6fr', '1fr', '1fr'],
+    ['Holiday', 'Date', 'Type'],
+    [
+      ['Republic Day', '26 Jan', 'National'],
+      ['Ugadi', '19 Mar', 'State'],
+      ['May Day', '01 May', 'State'],
+      ['Independence Day', '15 Aug', 'National'],
+      ['Ganesh Chaturthi', '04 Sep', 'State'],
+      ['Gandhi Jayanti', '02 Oct', 'National'],
+      ['Dussehra', '12 Oct', 'State'],
+      ['Kannada Rajyotsava', '01 Nov', 'State'],
+      ['Diwali', '08 Nov', 'National'],
+      ['Christmas', '25 Dec', 'National'],
+    ]));
+  b1.append(el('div', 'caption', 'Calendars configured: Karnataka · Maharashtra · Tamil Nadu · Delhi · Telangana · Kerala.'));
+  f.append(c1);
+
+  const c2 = gcard('Add holiday', ''); const b2 = c2._body;
+  const row = el('div', 'mfrow');
+  const hname = mkInput('', 'Holiday name');
+  const hdate = mkInput('', '', 'date');
+  const hcal = mkSelect(['Karnataka', 'Maharashtra', 'Tamil Nadu', 'Delhi', 'Telangana', 'Kerala', 'All calendars'], 'Karnataka');
+  const add = el('button', 'mfsend', 'Add');
+  row.append(hname, hdate, hcal, add);
+  b2.append(row);
+  const confirm = el('div', 'mfconfirm');
+  add.addEventListener('click', () => {
+    confirm.textContent = (hname.value || 'Holiday') + ' added to the ' + hcal.value + ' calendar.';
+    gsap.fromTo(confirm, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'opacity,transform' });
+  });
+  b2.append(confirm);
+  f.append(c2);
+
+  const c3 = gcard('Optional / floating holidays', ''); const b3 = c3._body;
+  b3.append(setRow('Floating holidays per year', 'Employee picks from a configured list', mkSelect(['0', '1', '2', '3'], '2')));
+  b3.append(setRow('Restrict to festival list', '', mkSwitch(true)));
+  f.append(c3);
+  return f;
+}
+
+function buildAttendance() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Time off', 'Attendance & shifts', 'Shift windows, punch rules and overtime.'));
+
+  const c1 = gcard('Shifts', '3 defined'); const b1 = c1._body;
+  b1.append(tbl(['1.3fr', '1.3fr', '80px', '80px', '110px'],
+    ['Shift', 'Window', 'Grace', 'Break', 'Status'],
+    [
+      ['General', '09:30 – 18:30', '15 min', '60 min', chip('default', 'ok')],
+      ['Early', '07:00 – 16:00', '15 min', '60 min', chip('active', 'ok')],
+      ['Night', '21:00 – 06:00', '20 min', '45 min', chip('+ allowance', 'dim')],
+    ]));
+  f.append(c1);
+
+  const c2 = gcard('Punch rules', ''); const b2 = c2._body;
+  b2.append(setRow('Geo-fenced mobile punch', 'Within 250 m of the deployment location', mkSwitch(true)));
+  b2.append(setRow('Selfie validation', 'Field staff only — face match against KYC photo', mkSwitch(true)));
+  b2.append(setRow('Web punch', 'Corporate grades only', mkSwitch(true)));
+  b2.append(setRow('Regularization requests', 'Missed-punch corrections per month', mkSelect(['2 / month', '3 / month', '5 / month', 'Unlimited'], '3 / month')));
+  b2.append(setRow('Auto half-day after', 'Late beyond grace this many times a month', mkSelect(['2 lates', '3 lates', 'Off'], '3 lates')));
+  f.append(c2);
+
+  const c3 = gcard('Overtime', ''); const b3 = c3._body;
+  b3.append(setRow('Overtime payable', 'Beyond 9 hours on working days', mkSwitch(true)));
+  b3.append(setRow('OT rate', 'Of hourly basic', mkSelect(['1.5×', '2.0×'], '2.0×')));
+  b3.append(setRow('Manager approval required', '', mkSwitch(true)));
+  b3.append(saveRow('Attendance rules saved.'));
+  f.append(c3);
+  return f;
+}
+
+function buildFilings() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Compliance', 'Statutory filings', 'Filing calendar and challan history.'));
+
+  const c1 = gcard('Filing calendar', 'June 2026 period'); const b1 = c1._body;
+  b1.append(tbl(['1.5fr', '1fr', '1fr', '110px'],
+    ['Filing', 'Period', 'Due', 'Status'],
+    [
+      ['PF ECR', 'June 2026', '15 Jul 2026', chip('pending', 'warn')],
+      ['ESI return', 'June 2026', '15 Jul 2026', chip('pending', 'warn')],
+      ['PT — Karnataka', 'June 2026', '20 Jul 2026', chip('pending', 'warn')],
+      ['PT — Maharashtra', 'June 2026', '31 Jul 2026', chip('pending', 'warn')],
+      ['TDS 24Q', 'Q1 FY 2026-27', '31 Jul 2026', chip('in prep', 'dim')],
+      ['TDS 24Q', 'Q4 FY 2025-26', '31 May 2026', chip('filed ✓', 'ok')],
+    ]));
+  b1.append(el('div', 'caption', 'Due-date alerts go to Payroll admins 7 days and 1 day before each deadline.'));
+  f.append(c1);
+
+  const c2 = gcard('Challans & acknowledgements', ''); const b2 = c2._body;
+  b2.append(docRow('PF ECR challan — May 2026', 'Paid 12 Jun · TRRN 2618842031'));
+  b2.append(docRow('ESI challan — May 2026', 'Paid 13 Jun'));
+  b2.append(docRow('PT challan — Karnataka — May 2026', 'Paid 18 Jun · ₹82,400'));
+  b2.append(docRow('TDS 24Q acknowledgement — Q4 FY 2025-26', 'Filed 28 May'));
+  f.append(c2);
+  return f;
+}
+
+function buildRoles() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Compliance', 'Roles & permissions', 'Who can see and change what.'));
+
+  const c1 = gcard('Roles', '5'); const b1 = c1._body;
+  b1.append(tbl(['1.4fr', '90px', '1.6fr'],
+    ['Role', 'Members', 'Scope'],
+    [
+      ['Super admin', el('span', 'tnum', '2'), 'Everything, all entities'],
+      ['Payroll admin', el('span', 'tnum', '3'), 'Payroll, statutory, banking'],
+      ['HR ops', el('span', 'tnum', '6'), 'Workforce, leave, attendance'],
+      ['Auditor', el('span', 'tnum', '1'), 'Read-only + audit log'],
+      ['Manager', el('span', 'tnum', '38'), 'Own team — approvals only'],
+    ]));
+  f.append(c1);
+
+  const c2 = gcard('Permission matrix', ''); const b2 = c2._body;
+  b2.append(setRow('Role', '', mkSelect(['Payroll admin', 'HR ops', 'Auditor', 'Manager'], 'Payroll admin')));
+  b2.append(setRow('Run payroll', '', mkSwitch(true)));
+  b2.append(setRow('Edit salary structures', '', mkSwitch(true)));
+  b2.append(setRow('Approve leave', '', mkSwitch(false)));
+  b2.append(setRow('Manage statutory settings', '', mkSwitch(true)));
+  b2.append(setRow('View audit log', '', mkSwitch(true)));
+  b2.append(setRow('Export employee data', 'Watermarked; logged in audit trail', mkSwitch(false)));
+  b2.append(saveRow('Permissions updated for Payroll admin.'));
+  f.append(c2);
+
+  const c3 = gcard('Session & access', ''); const b3 = c3._body;
+  b3.append(setRow('Two-factor for admins', 'TOTP app mandatory', mkSwitch(true, true)));
+  b3.append(setRow('Session timeout', '', mkSelect(['15 min', '30 min', '60 min'], '30 min')));
+  b3.append(setRow('IP allow-list for payroll actions', 'Office and VPN ranges', mkSwitch(false)));
+  f.append(c3);
+  return f;
+}
+
+function buildAuditLog() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('Compliance', 'Audit log', 'Every admin mutation, immutable, exportable.'));
+
+  const c1 = gcard('Recent activity', 'last 24h · click a row for the full event'); const b1 = c1._body;
+  const EV = [
+    ['18:42', 'priya.m', 'Payroll lock — June 2026 run', 'All entities', 'ok', '10.4.1.18', 'MacBook · Chrome 137', 'evt_9f31c2', '412 employees in scope · bank advice queued', 'unlocked → locked'],
+    ['17:15', 'vijay.r', 'Edited PT slab — Maharashtra', 'Statutory', 'ok', '10.4.1.32', 'Windows · Edge 136', 'evt_9f2e80', 'Effective July 2026 cycle', '₹200 flat → ₹200 (₹300 in Feb)'],
+    ['16:03', 'hr.ops2', 'Bulk upload — attendance_june.csv', 'Workforce', 'ok', '10.4.2.07', 'MacBook · Chrome 137', 'evt_9f2a44', '412 rows · 0 errors · checksum verified', '— → 412 attendance records'],
+    ['14:51', 'priya.m', 'Released payroll hold — PA-IN-20088', 'Employee', 'ok', '10.4.1.18', 'MacBook · Chrome 137', 'evt_9f25b9', 'Hold reason: bank account re-verification', 'on hold → active'],
+    ['11:27', 'admin', 'Added role member — Auditor (k.iyer)', 'Access', 'ok', '10.4.0.02', 'MacBook · Safari 19', 'evt_9f1d73', 'Approved by 2nd super admin', '0 → 1 auditor'],
+    ['10:08', 'hr.ops1', 'Updated EL carry-forward cap', 'Leave policy', 'ok', '10.4.2.11', 'Windows · Chrome 137', 'evt_9f1808', 'No-op change, recorded for trail', '30 days → 30 days'],
+    ['09:14', 'system', 'Penny-drop validation failed — PA-IN-20166', 'Banking', 'warn', '—', 'system job', 'evt_9f1411', 'Retry 2 of 3 scheduled for 13 Jun 06:00', 'pending → failed'],
+    ['08:55', 'vijay.r', 'Signed in — new device', 'Session', 'ok', '49.205.118.4', 'Android · Chrome 137 (Bengaluru)', 'evt_9f0fe2', '2FA passed · device remembered', '— → trusted device'],
+  ];
+  b1.append(richTbl(
+    [
+      { key: 'when', label: 'When', width: '64px' },
+      { key: 'who', label: 'Who', width: '1fr' },
+      { key: 'action', label: 'Action', width: '2fr' },
+      { key: 'scope', label: 'Scope', width: '1fr' },
+      { key: 'ip', label: 'IP', width: '1fr', on: false },
+      { key: 'device', label: 'Device', width: '1.4fr', on: false },
+      { key: 'result', label: 'Result', width: '90px', on: false },
+    ],
+    EV.map(([when, who, action, scope, result, ip, device, evid, note, change]) => ({
+      cells: { when, who, action, scope, ip, device, result: chip(result === 'ok' ? 'ok' : 'failed', result) },
+      detail: [
+        ['Event ID', evid],
+        ['IP address', ip],
+        ['Device', device],
+        ['Change', change],
+        ['Notes', note],
+        ['Integrity', 'SHA-256 chained · verified'],
+      ],
+    }))
+  ));
+  b1.append(pgn('8 of 1,284 events · retained 7 years'));
+  f.append(c1);
+
+  const c2 = gcard('Export', ''); const b2 = c2._body;
+  b2.append(docRow('Audit log — June 2026 (CSV)', 'Hash-chained · tamper-evident'));
+  b2.append(docRow('Audit log — FY 2025-26 (CSV)', 'Archived'));
+  f.append(c2);
+  return f;
+}
+
+function buildNotifications() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('System', 'Notifications', 'Who gets told what, on which channel.'));
+
+  const c1 = gcard('Employee notifications', 'email + app'); const b1 = c1._body;
+  b1.append(setRow('Payslip published', '', mkSwitch(true)));
+  b1.append(setRow('Leave request status', 'Approved / rejected / escalated', mkSwitch(true)));
+  b1.append(setRow('Form 16 available', '', mkSwitch(true)));
+  b1.append(setRow('Investment declaration window', 'Opens December, closes 31 Jan', mkSwitch(true)));
+  b1.append(setRow('Birthday / anniversary greetings', '', mkSwitch(false)));
+  f.append(c1);
+
+  const c2 = gcard('Admin alerts', ''); const b2 = c2._body;
+  b2.append(setRow('Payroll lock reminder', '2 days before lock date', mkSwitch(true)));
+  b2.append(setRow('Statutory filing due', '7 days and 1 day before', mkSwitch(true)));
+  b2.append(setRow('Failed bank transfer', 'Immediate', mkSwitch(true, true)));
+  b2.append(setRow('Bulk upload errors', '', mkSwitch(true)));
+  b2.append(setRow('New device sign-in', 'For admin roles', mkSwitch(true)));
+  b2.append(saveRow('Notification preferences saved.'));
+  f.append(c2);
+  return f;
+}
+
+function buildIntegrations() {
+  const f = document.createDocumentFragment();
+  f.append(viewHead('System', 'Integrations', 'Connected systems and data flows.'));
+
+  const c1 = gcard('Connected', '3'); const b1 = c1._body;
+  b1.append(tbl(['1.6fr', '1.4fr', '110px'],
+    ['System', 'Sync', 'Status'],
+    [
+      ['Darwinbox HRMS', 'Employee master · hourly', chip('connected', 'ok')],
+      ['Tally Prime', 'Payroll journal · per run', chip('connected', 'ok')],
+      ['ESSL attendance devices', 'Punches · real-time', chip('connected', 'ok')],
+    ]));
+  f.append(c1);
+
+  const c2 = gcard('Available', ''); const b2 = c2._body;
+  b2.append(setRow('HDFC CMS (host-to-host)', 'Direct bank file delivery over SFTP', el('button', 'mfsend', 'Connect')));
+  b2.append(setRow('SAP S/4HANA', 'GL posting', el('button', 'mfsend', 'Connect')));
+  b2.append(setRow('Slack', 'Admin alerts to a channel', el('button', 'mfsend', 'Connect')));
+  b2.append(el('div', 'caption', 'All integrations are outbound-allowlisted and logged in the audit trail.'));
+  f.append(c2);
+
+  const c3 = gcard('API access', ''); const b3 = c3._body;
+  b3.append(setRow('REST API', '2 active keys · scoped read-only', mkSwitch(true)));
+  b3.append(setRow('Webhooks', 'payroll.locked · employee.exited', mkSwitch(true)));
+  b3.append(setRow('SFTP exports', 'Nightly employee master snapshot', mkSwitch(false)));
+  f.append(c3);
+  return f;
+}
+
+/* ===================================================================
+   NAVIGATION
+   =================================================================== */
+const VIEWS = {
+  company:       { label: 'Company profile',     icon: '⌂', group: 'Organization', build: buildCompany },
+  entities:      { label: 'Entities & locations', icon: '▤', group: 'Organization', build: buildEntities },
+  departments:   { label: 'Departments & grades', icon: '⊞', group: 'Organization', build: buildDepartments },
+  fields:        { label: 'Employee fields',     icon: '≡', group: 'Workforce', build: buildFields },
+  onboarding:    { label: 'Onboarding',          icon: '→', group: 'Workforce', build: buildOnboarding },
+  payschedule:   { label: 'Pay schedule',        icon: '₹', group: 'Payroll', build: buildPaySchedule },
+  components:    { label: 'Salary components',   icon: '%', group: 'Payroll', build: buildComponents },
+  statutory:     { label: 'Statutory',           icon: '§', group: 'Payroll', build: buildStatutory },
+  banking:       { label: 'Banking & payouts',   icon: '▣', group: 'Payroll', build: buildBanking },
+  leavepolicies: { label: 'Leave policies',      icon: '◐', group: 'Time off', build: buildLeavePolicies },
+  holidays:      { label: 'Holiday calendars',   icon: '✦', group: 'Time off', build: buildHolidays },
+  attendance:    { label: 'Attendance & shifts', icon: '◔', group: 'Time off', build: buildAttendance },
+  filings:       { label: 'Statutory filings',   icon: '✓', group: 'Compliance', build: buildFilings },
+  roles:         { label: 'Roles & permissions', icon: '◇', group: 'Compliance', build: buildRoles },
+  auditlog:      { label: 'Audit log',           icon: '≣', group: 'Compliance', build: buildAuditLog },
+  notifications: { label: 'Notifications',       icon: '◉', group: 'System', build: buildNotifications },
+  integrations:  { label: 'Integrations',        icon: '∞', group: 'System', build: buildIntegrations },
+};
+
+const viewport = document.getElementById('viewport');
+const viewwrap = document.getElementById('viewwrap');
+const railNav = document.getElementById('railNav');
+const shell = document.getElementById('shell');
+
+function goView(id) {
+  document.querySelectorAll('.rail .nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === id));
+  while (viewwrap.firstChild) viewwrap.removeChild(viewwrap.firstChild);
+  viewwrap.append(VIEWS[id].build());
+  viewport.scrollTop = 0;
+  const vh = viewwrap.querySelector('.view-head');
+  if (vh) gsap.fromTo(vh, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out', clearProps: 'opacity,transform' });
+  const cards = viewwrap.querySelectorAll('.gcard');
+  gsap.fromTo(cards, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .08, ease: 'power3.out', delay: .06, clearProps: 'opacity,transform' });
+  closeRail();
+}
+
+/* build grouped nav */
+let lastGroup = null;
+Object.keys(VIEWS).forEach(id => {
+  const v = VIEWS[id];
+  if (v.group !== lastGroup) {
+    railNav.append(el('div', 'rail-label', v.group));
+    lastGroup = v.group;
+  }
+  const item = el('button', 'nav-item');
+  item.dataset.view = id;
+  item.append(el('span', 'nicon', v.icon), el('span', 'nlabel', v.label));
+  item.addEventListener('click', () => goView(id));
+  railNav.append(item);
+});
+
+/* light / dark */
+const modeBtn = document.getElementById('modeApp');
+modeBtn.addEventListener('click', () => {
+  const light = !document.body.classList.contains('light');
+  document.body.classList.toggle('light', light);
+  modeBtn.textContent = light ? '🌙' : '☀';
+  modeBtn.title = light ? 'Switch to dark' : 'Switch to light';
+});
+
+/* accent gradient picker */
+function setAccent(name) {
+  if (name === 'zen') delete document.body.dataset.accent;
+  else document.body.dataset.accent = name;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('on', s.dataset.accent === name));
+}
+document.querySelector('.accent-pick').addEventListener('click', e => {
+  const sw = e.target.closest('.swatch');
+  if (sw) setAccent(sw.dataset.accent);
+});
+
+/* font pairing picker */
+const fontPick = document.getElementById('fontApp');
+fontPick.addEventListener('change', () => {
+  if (fontPick.value === 'zen') delete document.body.dataset.font;
+  else document.body.dataset.font = fontPick.value;
+});
+
+/* text size (accessibility) — cycles default → large → extra large */
+const FS_STEPS = ['', 'fs-lg', 'fs-xl'];
+const FS_LABELS = ['A', 'A+', 'A++'];
+const FS_NAMES = ['default', 'large', 'extra large'];
+let fsIdx = 0;
+const fsBtn = document.getElementById('fsApp');
+fsBtn.addEventListener('click', () => {
+  fsIdx = (fsIdx + 1) % FS_STEPS.length;
+  document.body.classList.remove('fs-lg', 'fs-xl');
+  if (FS_STEPS[fsIdx]) document.body.classList.add(FS_STEPS[fsIdx]);
+  fsBtn.textContent = FS_LABELS[fsIdx];
+  fsBtn.title = 'Text size: ' + FS_NAMES[fsIdx];
+});
+
+/* collapsible rail */
+const railCollapse = document.getElementById('railCollapse');
+railCollapse.addEventListener('click', () => {
+  const c = shell.classList.toggle('collapsed');
+  railCollapse.textContent = c ? '»' : '«';
+  railCollapse.title = c ? 'Expand' : 'Collapse';
+});
+const mq860 = window.matchMedia('(max-width: 860px)');
+function syncRail() { if (mq860.matches) { shell.classList.remove('collapsed'); railCollapse.textContent = '«'; } }
+mq860.addEventListener('change', syncRail);
+syncRail();
+
+/* mobile drawer */
+const menuBtn = document.getElementById('menuBtn');
+const railBackdrop = document.getElementById('railBackdrop');
+function closeRail() { shell.classList.remove('rail-open'); }
+menuBtn.addEventListener('click', () => shell.classList.add('rail-open'));
+railBackdrop.addEventListener('click', closeRail);
+
+/* boot */
+goView('company');
+gsap.from('.rail', { x: -20, opacity: 0, duration: .6, ease: 'power3.out' });
+gsap.from('.rail .nav-item, .rail .rail-label', { x: -10, opacity: 0, duration: .35, stagger: .02, delay: .15 });
+</script>
+</body>
+</html>

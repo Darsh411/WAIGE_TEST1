@@ -1,0 +1,38 @@
+/* Container for server-rendered report HTML. The markup arrives with its own
+   inline styling, so we only provide scrolling, theming and sane table
+   defaults rather than trying to restyle it. */
+
+.html-report {
+  overflow-x: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  color: var(--text);
+}
+
+.html-report table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.html-report th,
+.html-report td {
+  border: 1px solid var(--faint);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.html-report th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Server markup often hardcodes light-mode colours; keep it legible without
+   fighting every inline style. */
+.html-report img {
+  max-width: 100%;
+  height: auto;
+}

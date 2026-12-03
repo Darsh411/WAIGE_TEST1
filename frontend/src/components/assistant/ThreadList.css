@@ -1,0 +1,227 @@
+/* Conversation history rail. Glass-card treatment to match the rest of the app;
+   --card-bg is a translucent tint, which is correct here because the page sits
+   behind it (unlike a floating tooltip, which needs an opaque base). */
+
+.tl {
+  flex: 0 0 260px;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-sm);
+  padding: var(--sp-md);
+  overflow-y: auto;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+}
+
+.tl::-webkit-scrollbar {
+  width: 8px;
+}
+.tl::-webkit-scrollbar-thumb {
+  background: var(--faint);
+  border-radius: var(--radius-pill);
+}
+
+.tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tl-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Only meaningful in the mobile drawer. */
+.tl-close {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 4px;
+}
+
+.tl-new {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-md, 10px);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.tl-new:hover:not(:disabled) {
+  border-color: var(--violet);
+}
+.tl-new:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tl-item-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tl-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 30px 8px 10px;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: var(--radius-md, 10px);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.tl-item:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+.tl-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tl-item-active {
+  background: var(--panel-2);
+  border-left-color: var(--violet);
+}
+
+.tl-item-title {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  /* Two-line clamp: titles are the first thing the user asked, so a little
+     context beats a hard single-line truncation. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tl-item-meta {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.tl-del {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+/* Keyboard users get it on focus, not just hover. */
+.tl-item-wrap:hover .tl-del,
+.tl-del:focus-visible {
+  opacity: 1;
+}
+.tl-del:hover {
+  color: var(--rose);
+}
+
+.tl-confirm {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: flex;
+  gap: 4px;
+}
+.tl-confirm-yes,
+.tl-confirm-no {
+  border: 1px solid var(--faint);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.66rem;
+  cursor: pointer;
+  background: var(--panel-2);
+  color: var(--text);
+}
+.tl-confirm-yes {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+.tl-backdrop {
+  display: none;
+}
+
+/* ─── Drawer below 900px ───
+   The app's own sidebar has already collapsed by this width; two permanent
+   rails would leave no room for the conversation itself. */
+@media (max-width: 900px) {
+  .tl {
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 82vw;
+    max-width: 320px;
+    border-radius: 0;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+  }
+  .tl-open {
+    transform: translateX(0);
+  }
+  .tl-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tl-backdrop-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgb(0 0 0 / 0.45);
+  }
+  /* Touch has no hover, so the delete affordance must always be visible. */
+  .tl-del {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl {
+    transition: none;
+  }
+}

@@ -1,0 +1,51 @@
+# Local build & run of the full stack (frontend + AI backend). Usage:
+#   docker compose up --build
+# Then open http://localhost:8088
+#
+# The AI backend reads secrets (CLAUDE_API_KEY, DATA_API_BASE_URL, ...) from
+# backend/.env via env_file — create it from backend/.env.example first.
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the bundle at build time (Vite). Override via env or .env file.
+        # Regular data calls go to the real PayAzzure API; only the assistant
+        # talks to the local backend below.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://api.payazzure.com/api}
+        # Browser reaches the backend on the host-published port (see backend.ports).
+        VITE_ASSISTANT_API_URL: ${VITE_ASSISTANT_API_URL:-http://localhost:8787}
+    image: payazzure-fe:local
+    depends_on:
+      - backend
+    ports:
+      # Bound to loopback: the host's nginx terminates TLS on 443 and proxies
+      # here. Publishing 0.0.0.0 would expose plain HTTP past the proxy.
+      # See deploy/nginx-host.conf.
+      - "8088:80"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    image: payazzure-be:local
+    # Secrets & data-API config come from backend/.env (gitignored).
+    env_file:
+      - ./backend/.env
+    environment:
+      # Overrides for the composed setup (win over env_file). The frontend is
+      # served at :8088, so the assistant's browser origin is localhost:8088.
+      # NODE_ENV must be production here: the runtime image omits devDeps, so the
+      # dev-only pino-pretty transport isn't present (backend/.env sets it to
+      # development for local `npm run dev`, which this override supersedes).
+      NODE_ENV: production
+      PORT: 8787
+      CORS_ORIGIN: http://localhost:8088,http://localhost:3000,http://192.168.22.3:8787,https://waige.payazzure.com
+    network_mode: host
+    # api.payazzure.com resolves to the public IP (36.255.252.204), which this
+    # host shares and cannot hairpin back to — so outbound calls to the data API
+    # time out. Pin it to loopback: the local nginx on :443 already terminates
+    # TLS for api.payazzure.com and routes it, so https + cert + Host stay valid.
+    extra_hosts:
+      - "api.payazzure.com:127.0.0.1"
+    restart: unless-stopped

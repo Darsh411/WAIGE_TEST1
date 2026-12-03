@@ -1,0 +1,37 @@
+.regularization {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.regularization .view-head {
+  margin-bottom: var(--sp-xl);
+}
+
+.regularization .view-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--text);
+}
+
+.regularization .reg-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: visible;
+}
+
+.regularization .reg-card-body {
+  padding: var(--sp-lg);
+}

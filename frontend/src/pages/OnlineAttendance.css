@@ -1,0 +1,119 @@
+/* ═══════════════════════════════════════════════════════════
+   Online Attendance — page-specific styles
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Stat cards row ─── */
+
+.oa-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: var(--sp-xl);
+}
+
+.oa-stat {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: var(--sp-lg);
+  border-left: 3px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: box-shadow var(--ease-normal);
+}
+
+.oa-stat:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.oa-stat--mint  { border-left-color: var(--mint); }
+.oa-stat--rose  { border-left-color: var(--rose); }
+.oa-stat--violet { border-left-color: var(--violet); }
+.oa-stat--amber { border-left-color: var(--amber); }
+
+.oa-stat-value {
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.oa-stat--mint  .oa-stat-value { color: var(--mint); }
+.oa-stat--rose  .oa-stat-value { color: var(--rose); }
+.oa-stat--violet .oa-stat-value { color: var(--violet); }
+.oa-stat--amber .oa-stat-value { color: var(--amber); }
+
+.oa-stat-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── Two-column layout ─── */
+
+.oa-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* ─── Form card body — flex column with gap ─── */
+
+.oa-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ─── Form rows (2-col grid inside form) ─── */
+
+.oa-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.oa-form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 1024px) {
+  .oa-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .oa-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .oa-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .oa-form-actions {
+    flex-direction: column;
+  }
+
+  .oa-form-actions .cta-btn,
+  .oa-form-actions .form-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .online-attendance {
+    animation: none;
+  }
+}

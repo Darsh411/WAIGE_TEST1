@@ -1,0 +1,340 @@
+/* ═══════════════════════════════════════════════════════════
+   Declaration Card — Unified inline-expand layout (VPF & NPS)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Header stat chips ─── */
+
+.dc-header-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.dc-stat-chip {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  letter-spacing: 0.3px;
+}
+
+.dc-stat-chip--mint {
+  color: var(--mint);
+  border-color: color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+/* ─── Single card ─── */
+
+.dc-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.dc-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.dc-new-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--mint);
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--mint) 35%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background var(--ease-fast), border-color var(--ease-fast), transform 0.15s ease;
+}
+
+.dc-new-btn:hover {
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 8%, transparent);
+}
+
+.dc-new-btn:active {
+  transform: scale(0.97);
+}
+
+/* ─── Entry grid ─── */
+
+/* Two entries per row on wide screens; the expanded row (with its inline
+   form) spans the full width so the fields don't get cramped. */
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 0;
+}
+
+.dc-grid > .dc-row-wrap--expanded {
+  grid-column: 1 / -1;
+}
+
+/* ─── Entry rows ─── */
+
+.dc-row-wrap {
+  border-bottom: 1px solid var(--faint);
+  min-width: 0;
+}
+
+/* In a 2-column grid, adjacent cells need a vertical divider between them so
+   the layout still reads as a table. Applies to every odd cell that isn't the
+   last one — the border only shows on left cells of complete pairs. */
+.dc-grid > .dc-row-wrap:nth-child(odd):not(:last-child) {
+  border-right: 1px solid var(--faint);
+}
+
+.dc-row-wrap:last-child {
+  border-bottom: none;
+}
+
+.dc-row-wrap--active {
+  background: var(--panel);
+}
+
+.dc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 14px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--ease-fast);
+}
+
+.dc-row:hover {
+  background: var(--panel);
+}
+
+.dc-row-month {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  min-width: 92px;
+}
+
+.dc-row-detail {
+  flex: 1;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.dc-row-amount {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+  min-width: 80px;
+  text-align: right;
+}
+
+.dc-row-badge {
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--gradient-accent);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+}
+
+.dc-row-chevron {
+  font-size: 15px;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dc-row-chevron.open {
+  transform: rotate(90deg);
+}
+
+/* ─── Inline form (expands below entry) ─── */
+
+.dc-form {
+  border-top: 1px solid color-mix(in srgb, var(--violet) 20%, var(--faint));
+  animation: dc-expand 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+@keyframes dc-expand {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+    transform: translateY(0);
+  }
+}
+
+.dc-form-strip {
+  display: flex;
+  background: color-mix(in srgb, var(--violet) 4%, var(--panel));
+  border-bottom: 1px solid var(--faint);
+}
+
+.dc-strip-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-right: 1px solid var(--faint);
+}
+
+.dc-strip-cell:last-child {
+  border-right: none;
+}
+
+.dc-strip-label {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dc-strip-val {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.dc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dc-field--result {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: color-mix(in srgb, var(--mint) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 18%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  animation: dc-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@keyframes dc-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.dc-result-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dc-result-value {
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 700;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-form-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 16px 14px;
+}
+
+.dc-form-actions .cta-btn {
+  min-width: 140px;
+}
+
+/* ─── Empty state ─── */
+
+.dc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 24px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 900px) {
+  /* Below this width there isn't room for two entries side-by-side without the
+     amount and badge overlapping the month; fall back to a single column. */
+  .dc-grid {
+    grid-template-columns: 1fr;
+  }
+  .dc-grid > .dc-row-wrap:nth-child(odd):not(:last-child) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .dc-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dc-row-month {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .dc-row-detail {
+    flex: none;
+    width: 100%;
+  }
+
+  .dc-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-form-strip {
+    flex-direction: column;
+  }
+
+  .dc-strip-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--faint);
+  }
+
+  .dc-strip-cell:last-child {
+    border-bottom: none;
+  }
+
+  .dc-header-stats {
+    flex-wrap: wrap;
+  }
+}

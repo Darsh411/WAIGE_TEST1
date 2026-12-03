@@ -1,0 +1,206 @@
+.report-table {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-md, var(--radius-sm));
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.report-table + .report-table {
+  margin-top: 18px;
+}
+
+.report-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.report-table-title {
+  font-size: var(--fs-xs);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+  font-weight: 500;
+}
+
+.report-table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-table-scroll {
+  overflow: auto;
+  /* Wide reports (e.g. IT Computation) scroll in both directions rather than
+     growing the page; the header stays pinned while the rows move. */
+  max-height: min(70vh, 640px);
+  overscroll-behavior-x: contain;
+}
+
+.report-table-grid {
+  width: 100%;
+  /* Honour each column's declared width instead of squeezing every column into
+     the container — this is what lets the table scroll sideways. */
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.rt-th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 14px;
+  font-size: var(--fs-base);
+  letter-spacing: 0.3px;
+  color: var(--text);
+  /* --panel-2 is a 6%-alpha wash, so on its own the rows scrolling underneath
+     read straight through the pinned header. Layer it over the opaque page
+     ground so the header stays solid while the body scrolls. */
+  background:
+    linear-gradient(var(--panel-2) 0 100%),
+    var(--ink);
+  border-bottom: 1px solid var(--faint);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rt-td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--faint);
+  vertical-align: middle;
+}
+
+.rt-tr:last-child .rt-td {
+  border-bottom: none;
+}
+
+.rt-tr:hover .rt-td {
+  background: var(--panel);
+}
+
+/* Numeric */
+
+.rt-num {
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Alignment */
+
+.rt-align-left {
+  text-align: left;
+}
+.rt-align-right {
+  text-align: right;
+}
+.rt-align-center {
+  text-align: center;
+}
+
+/* Emphasis */
+
+.rt-tr.rt-total .rt-td,
+.rt-tr.rt-grand-total .rt-td {
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+.rt-tr.rt-grand-total .rt-td {
+  border-top: 1px solid var(--violet);
+}
+
+.rt-tr.rt-accent .rt-td {
+  font-weight: 700;
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 6%, transparent);
+}
+
+/* Empty */
+
+.rt-empty {
+  padding: 28px 14px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* Footer */
+
+.report-table-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--faint);
+  background: var(--panel-2);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* ─── Cell helpers (used via Column.render) ─── */
+
+.rt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--violet);
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter var(--ease-fast);
+}
+
+.rt-link:hover {
+  filter: brightness(1.2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rt-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  border: 1px solid;
+}
+
+.rt-pill-ok {
+  color: var(--mint);
+  border-color: color-mix(in srgb, var(--mint) 40%, transparent);
+  background: color-mix(in srgb, var(--mint) 8%, transparent);
+}
+
+.rt-pill-warn {
+  color: var(--violet);
+  border-color: color-mix(in srgb, var(--violet) 40%, transparent);
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+}
+
+.rt-pill-err {
+  color: var(--rose);
+  border-color: color-mix(in srgb, var(--rose) 40%, transparent);
+  background: color-mix(in srgb, var(--rose) 8%, transparent);
+}
+
+.rt-pill-dim {
+  color: var(--muted);
+  border-color: var(--faint);
+}

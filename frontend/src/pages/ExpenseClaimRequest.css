@@ -1,0 +1,233 @@
+/* ─── Expense Claim Request — page-specific styles only ─── */
+
+.ecr-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.ecr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Inline table controls: form-control sized for cells */
+
+.ecr-cell-input {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  width: 100%;
+  min-width: 0;
+  transition: border-color var(--ease-fast);
+}
+
+.ecr-cell-input:focus {
+  outline: none;
+  border-color: var(--violet);
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.15);
+}
+
+.ecr-cell-input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+select.ecr-cell-input option {
+  background: var(--drawer);
+  color: var(--text);
+}
+
+/* Inline date input inherits from cell input */
+input[type='date'].ecr-cell-input {
+  min-width: 130px;
+}
+
+/* Number input styling */
+input[type='number'].ecr-cell-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 100px;
+}
+
+/* Serial number column */
+.ecr-sno {
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Remove row button */
+.ecr-remove-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background var(--ease-fast);
+}
+
+.ecr-remove-btn:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+  background: var(--panel);
+}
+
+/* Table total row */
+.ecr-total-row {
+  background: var(--panel);
+}
+
+.ecr-total-label {
+  font-weight: 700;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 900px) {
+  .ecr-info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .ecr-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Submission feedback from POST /v1/execute. */
+.ecr-submit-msg {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ecr-submit-msg--error {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.ecr-submit-msg--ok {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+/* Per-field detail the API returned, e.g. 'dc2.row1.expamt: required'. */
+.ecr-submit-fields {
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}
+
+/* The popover calendar replaces the native date input inside the grid, so its
+   field wrapper has to sit as tightly as the other cell inputs. */
+.d-table .form-field {
+  gap: 0;
+  min-width: 130px;
+}
+
+/* Cell-sized, like .ecr-cell-input: drops the standard form-field height. */
+.d-table .form-field .form-control {
+  min-height: 0;
+  line-height: normal;
+  font-size: var(--fs-sm);
+  padding: 7px 10px;
+  background: var(--panel-2);
+}
+
+/* Claim amount is typed, not stepped — the spinner arrows only get in the way
+   in a narrow grid cell and invite accidental scroll-wheel edits. */
+.ecr-cell-input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.ecr-cell-input[type='number']::-webkit-inner-spin-button,
+.ecr-cell-input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Expense Detail footer — the row count and paging (10 rows/page), under the
+   table and right-aligned. The table itself never scrolls vertically: all
+   rows of a page are on show and the page does the scrolling. */
+.ecr-table-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px var(--sp-lg);
+  border-top: 1px solid var(--faint);
+}
+
+.ecr-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ecr-page-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--faint);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+.ecr-page-btn:hover:not(:disabled) {
+  border-color: var(--violet);
+  background: var(--panel);
+}
+.ecr-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ecr-page-info {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cancel/Submit sit at the end of the form, right-aligned — the same corner
+ * as the assistant bubble (24px up, 56px tall) and its "Ask me anything"
+ * label (10px gap, ~36px tall). Extra space under the page lets the buttons
+ * and the table's paging scroll well clear of that stack. */
+.content-scroll:has(.ecr-page) {
+  --fab-clearance: 196px;
+}
+
+@media (max-width: 480px) {
+  .content-scroll:has(.ecr-page) {
+    --fab-clearance: 140px;
+  }
+}

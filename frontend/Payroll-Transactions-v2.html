@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayAzzure V2 - Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== RESET & TOKENS ========== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0f14;
+  --text:#e8e6e3;
+  --muted:#7a7d85;
+  --faint:rgba(255,255,255,0.06);
+  --violet:#9d8cf8;
+  --mint:#5ee6b8;
+  --rose:#f87171;
+  --amber:#f0b429;
+  --panel:rgba(255,255,255,0.03);
+  --panel-2:rgba(255,255,255,0.06);
+  --card-bg:rgba(255,255,255,0.02);
+  --on-accent:#fff;
+  --gradient-accent:linear-gradient(135deg,#9d8cf8,#5ee6b8);
+  --radius-lg:16px;
+  --radius-sm:8px;
+  --radius-pill:100px;
+  --font-display:'Inter',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--ink);
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+  overflow:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:var(--text);background:rgba(255,255,255,0.04);border:1px solid var(--faint);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;outline:none;width:100%;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--violet)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237a7d85' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select option{background:var(--ink);color:var(--text)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+
+/* ========== LAYOUT ========== */
+.app-shell{display:flex;height:100vh;width:100vw;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;min-width:260px;
+  background:rgba(12,13,18,0.98);
+  border-right:1px solid var(--faint);
+  display:flex;flex-direction:column;
+  z-index:100;
+  height:100vh;
+  overflow-y:auto;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--faint);
+}
+.sidebar-logo .logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--gradient-accent);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;color:var(--ink);
+}
+.sidebar-logo .logo-text{font-size:18px;font-weight:700;letter-spacing:-0.3px}
+.sidebar-logo .logo-text span{
+  background:var(--gradient-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sidebar-nav{padding:12px 0;flex:1}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 20px;margin:2px 10px;
+  border-radius:var(--radius-sm);
+  font-size:13.5px;font-weight:500;
+  color:var(--muted);cursor:pointer;
+  transition:all .2s;
+}
+.nav-item:hover{color:var(--text);background:var(--panel-2)}
+.nav-item.active{color:var(--text);background:var(--panel-2);position:relative}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:20px;border-radius:0 3px 3px 0;
+  background:var(--gradient-accent);
+}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.sidebar-footer{
+  padding:16px 20px;border-top:1px solid var(--faint);
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-footer .avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--gradient-accent);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;color:var(--ink);
+}
+.sidebar-footer .user-info{flex:1}
+.sidebar-footer .user-name{font-size:13px;font-weight:600}
+.sidebar-footer .user-role{font-size:11px;color:var(--muted)}
+
+/* MAIN AREA */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* TOP BAR */
+.topbar{
+  height:56px;min-height:56px;
+  background:rgba(12,13,18,0.9);
+  border-bottom:1px solid var(--faint);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  backdrop-filter:blur(12px);
+  z-index:90;
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-title{font-size:14px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-icon{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--panel-2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;transition:background .2s;
+}
+.topbar-icon:hover{background:rgba(255,255,255,0.1)}
+
+/* CONTENT */
+.content-scroll{flex:1;overflow-y:auto;padding:28px 32px 80px}
+
+/* ========== PAGE BASICS ========== */
+.page{display:none;animation:fadeIn .4s ease-out}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.page-title{
+  font-family:var(--font-display);
+  font-size:24px;font-weight:700;
+  margin-bottom:24px;letter-spacing:-0.5px;
+}
+.page-subtitle{font-size:13px;color:var(--muted);margin-bottom:20px}
+
+/* ========== GLASS CARD ========== */
+.glass-card{
+  border:1px solid var(--faint);
+  border-radius:var(--radius-lg);
+  background:var(--card-bg);
+  backdrop-filter:blur(12px);
+  padding:20px;
+  margin-bottom:20px;
+}
+.glass-card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--faint);
+}
+.glass-card-title{font-size:14px;font-weight:600}
+
+/* ========== HERO STAT BAR ========== */
+.hero-stats{display:grid;gap:16px;margin-bottom:24px}
+.hero-stats.cols-4{grid-template-columns:repeat(4,1fr)}
+.hero-stats.cols-3{grid-template-columns:repeat(3,1fr)}
+.hero-stats.cols-2{grid-template-columns:repeat(2,1fr)}
+.hero-stat{
+  border:1px solid var(--faint);border-radius:var(--radius-lg);
+  background:var(--card-bg);backdrop-filter:blur(12px);
+  padding:20px 22px;position:relative;overflow:hidden;
+}
+.hero-stat::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.hero-stat.c-mint::after{background:var(--mint)}
+.hero-stat.c-violet::after{background:var(--violet)}
+.hero-stat.c-amber::after{background:var(--amber)}
+.hero-stat.c-rose::after{background:var(--rose)}
+.hero-stat .stat-value{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px}
+.hero-stat .stat-value.c-mint{color:var(--mint)}
+.hero-stat .stat-value.c-violet{color:var(--violet)}
+.hero-stat .stat-value.c-amber{color:var(--amber)}
+.hero-stat .stat-value.c-rose{color:var(--rose)}
+.hero-stat .stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+
+/* ========== INFO STRIP ========== */
+.info-strip{
+  display:flex;flex-wrap:wrap;gap:0;
+  border:1px solid var(--faint);border-radius:var(--radius-sm);
+  background:var(--panel);margin-bottom:20px;overflow:hidden;
+}
+.info-cell{
+  flex:1;min-width:140px;padding:12px 18px;
+  border-right:1px solid var(--faint);
+}
+.info-cell:last-child{border-right:none}
+.info-cell .cell-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:2px}
+.info-cell .cell-value{font-size:13px;font-weight:600}
+
+/* ========== TAGS ========== */
+.tag{
+  display:inline-flex;align-items:center;
+  padding:3px 10px;border-radius:var(--radius-pill);
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+}
+.tag-mint{color:var(--mint);background:rgba(94,230,184,0.12)}
+.tag-violet{color:var(--violet);background:rgba(157,140,248,0.12)}
+.tag-amber{color:var(--amber);background:rgba(240,180,41,0.12)}
+.tag-rose{color:var(--rose);background:rgba(248,113,113,0.12)}
+
+/* ========== BENTO GRID ========== */
+.bento-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.bento-card{
+  border:1px solid var(--faint);border-radius:var(--radius-lg);
+  background:var(--card-bg);backdrop-filter:blur(12px);
+  padding:20px;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+}
+.bento-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.bento-card .bento-icon{font-size:28px;margin-bottom:10px}
+.bento-card .bento-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.bento-card .bento-sub{font-size:11px;color:var(--muted);margin-bottom:12px}
+.bento-card .bento-amount{font-size:18px;font-weight:700;margin-bottom:8px}
+.progress-bar{height:4px;border-radius:2px;background:var(--faint);overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .4s}
+.progress-fill.c-violet{background:var(--violet)}
+.progress-fill.c-mint{background:var(--mint)}
+.progress-fill.c-amber{background:var(--amber)}
+.progress-fill.c-rose{background:var(--rose)}
+
+/* ========== CARD LIST ========== */
+.card-list{display:flex;flex-direction:column;gap:8px}
+.card-list-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;
+  border:1px solid var(--faint);border-radius:var(--radius-sm);
+  background:var(--panel);transition:background .2s;cursor:pointer;
+}
+.card-list-item:hover{background:var(--panel-2)}
+.card-list-item .item-icon{font-size:22px;flex-shrink:0}
+.card-list-item .item-body{flex:1}
+.card-list-item .item-title{font-size:13px;font-weight:600}
+.card-list-item .item-desc{font-size:11px;color:var(--muted)}
+.card-list-item .item-end{text-align:right;flex-shrink:0}
+.card-list-item .item-amount{font-size:14px;font-weight:700}
+.card-list-item .item-tag{margin-top:4px}
+
+/* ========== CTA BUTTON ========== */
+.btn-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;border-radius:var(--radius-pill);
+  background:var(--gradient-accent);color:var(--ink);
+  font-weight:700;font-size:13px;
+  transition:transform .15s,box-shadow .15s;
+  box-shadow:0 4px 16px rgba(157,140,248,0.25);
+}
+.btn-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(157,140,248,0.35)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 22px;border-radius:var(--radius-pill);
+  background:var(--panel-2);color:var(--text);
+  font-weight:600;font-size:13px;border:1px solid var(--faint);
+  transition:background .2s;
+}
+.btn-secondary:hover{background:rgba(255,255,255,0.1)}
+
+/* FAB */
+.fab{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 24px;border-radius:var(--radius-pill);
+  background:var(--gradient-accent);color:var(--ink);
+  font-weight:700;font-size:13px;
+  box-shadow:0 4px 20px rgba(157,140,248,0.3);
+  transition:transform .15s;
+}
+.fab:hover{transform:translateY(-2px)}
+
+/* ========== STICKY FOOTER ========== */
+.sticky-footer{
+  position:fixed;bottom:0;left:260px;right:0;
+  background:rgba(13,15,20,0.95);
+  border-top:1px solid var(--faint);
+  padding:14px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(16px);
+  box-shadow:0 -4px 24px rgba(0,0,0,0.4);
+  z-index:80;
+}
+.sticky-footer .footer-left{display:flex;align-items:center;gap:20px}
+.sticky-footer .footer-right{display:flex;align-items:center;gap:16px}
+
+/* ========== MODAL ========== */
+.modal-backdrop{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.65);
+  backdrop-filter:blur(4px);
+  z-index:200;
+  display:none;align-items:center;justify-content:center;
+  animation:fadeInBackdrop .2s;
+}
+.modal-backdrop.open{display:flex}
+@keyframes fadeInBackdrop{from{opacity:0}to{opacity:1}}
+.modal{
+  background:rgba(18,20,28,0.98);
+  border:1px solid var(--faint);
+  border-radius:var(--radius-lg);
+  width:90%;max-width:680px;max-height:85vh;
+  display:flex;flex-direction:column;
+  animation:popIn .25s ease-out;
+  box-shadow:0 24px 80px rgba(0,0,0,0.6);
+}
+@keyframes popIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px;border-bottom:1px solid var(--faint);
+}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--panel-2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;transition:background .2s;
+}
+.modal-close:hover{background:rgba(255,255,255,0.12)}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-footer{
+  padding:16px 24px;border-top:1px solid var(--faint);
+  display:flex;justify-content:flex-end;gap:12px;
+}
+
+/* ========== FORM ========== */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+
+/* ========== DEDUCTION ITEM ========== */
+.deduction-item{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 16px;
+  border:1px solid var(--faint);border-radius:var(--radius-sm);
+  background:var(--panel);margin-bottom:8px;
+}
+.deduction-item .ded-name{flex:1;font-size:13px;font-weight:500}
+.deduction-item .ded-limit{flex-shrink:0}
+.deduction-item input{max-width:140px}
+
+/* ========== TOGGLE ========== */
+.toggle-group{display:flex;border:1px solid var(--faint);border-radius:var(--radius-pill);overflow:hidden}
+.toggle-btn{
+  padding:8px 20px;font-size:12px;font-weight:600;
+  background:transparent;transition:all .2s;
+}
+.toggle-btn.active{background:var(--gradient-accent);color:var(--ink)}
+
+/* ========== CHECKBOX ========== */
+.checkbox-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+.checkbox-row input[type="checkbox"]{
+  width:18px;height:18px;min-width:18px;margin-top:2px;
+  accent-color:var(--violet);
+}
+.checkbox-row label{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ========== STEPPER ========== */
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step{display:flex;align-items:center;gap:10px}
+.step-circle{
+  width:32px;height:32px;border-radius:50%;
+  border:2px solid var(--faint);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:var(--muted);
+  transition:all .3s;
+}
+.step.active .step-circle{border-color:var(--violet);background:var(--violet);color:var(--ink)}
+.step.done .step-circle{border-color:var(--mint);background:var(--mint);color:var(--ink)}
+.step-label{font-size:13px;font-weight:600;color:var(--muted)}
+.step.active .step-label{color:var(--text)}
+.step-line{width:60px;height:2px;background:var(--faint);margin:0 8px}
+
+/* ========== DONUT RING (SVG helpers) ========== */
+.donut-small{width:36px;height:36px;flex-shrink:0}
+.donut-big{width:80px;height:80px;margin:0 auto 12px}
+.leave-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--faint);
+}
+.leave-row:last-child{border-bottom:none}
+.leave-row .leave-name{flex:1;font-size:13px;font-weight:500}
+.leave-row .leave-usage{font-size:11px;color:var(--muted)}
+
+/* attendance grid */
+.att-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.att-cell{text-align:center;padding:8px;border-radius:var(--radius-sm);background:var(--panel)}
+.att-cell .att-num{font-size:18px;font-weight:700}
+.att-cell .att-lbl{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px}
+
+/* celebration */
+.celeb-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--faint)}
+.celeb-item:last-child{border-bottom:none}
+.celeb-item .celeb-icon{font-size:24px}
+.celeb-item .celeb-name{font-size:13px;font-weight:500;flex:1}
+.celeb-item .celeb-date{font-size:12px;color:var(--muted)}
+
+/* 3-col row */
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+
+/* toolbar */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+
+/* slider */
+input[type="range"]{
+  width:100%;height:6px;border-radius:3px;
+  -webkit-appearance:none;appearance:none;
+  background:var(--faint);outline:none;border:none;padding:0;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--violet);cursor:pointer;
+}
+
+/* breadcrumb */
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:13px;color:var(--muted)}
+.breadcrumb a{color:var(--violet);cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+
+/* Tax calc table */
+.tax-table{width:100%;border-collapse:separate;border-spacing:0}
+.tax-table th{
+  font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);
+  padding:10px 14px;text-align:left;border-bottom:1px solid var(--faint);font-weight:600;
+}
+.tax-table td{
+  padding:10px 14px;border-bottom:1px solid var(--faint);font-size:13px;
+}
+.tax-table tr:last-child td{border-bottom:none}
+.tax-table .amount{text-align:right;font-variant-numeric:tabular-nums}
+
+@media(max-width:1100px){
+  .bento-grid{grid-template-columns:repeat(2,1fr)}
+  .three-col{grid-template-columns:1fr}
+  .hero-stats.cols-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .sticky-footer{left:0}
+  .bento-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">P</div>
+      <div class="logo-text"><span>Pay</span>Azzure</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">&#127968;</span> Home
+      </div>
+      <div class="nav-item" data-page="investment-declarations">
+        <span class="nav-icon">&#128196;</span> My Investment Declarations
+      </div>
+      <div class="nav-item" data-page="actual-proof">
+        <span class="nav-icon">&#128203;</span> My Actual Proof Submissions
+      </div>
+      <div class="nav-item" data-page="flexi-planner">
+        <span class="nav-icon">&#128176;</span> Flexi Planner
+      </div>
+      <div class="nav-item" data-page="vpf">
+        <span class="nav-icon">&#128178;</span> VPF Declarations
+      </div>
+      <div class="nav-item" data-page="nps">
+        <span class="nav-icon">&#128200;</span> NPS Declarations
+      </div>
+      <div class="nav-item" data-page="vehicle">
+        <span class="nav-icon">&#128663;</span> Vehicle Information
+      </div>
+      <div class="nav-item" data-page="claim">
+        <span class="nav-icon">&#128179;</span> Claim Reimbursement
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">MM</div>
+      <div class="user-info">
+        <div class="user-name">Mahesh Kumar</div>
+        <div class="user-role">Employee</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN ========== -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-icon">&#128276;</div>
+        <div class="topbar-icon">&#9881;</div>
+      </div>
+    </header>
+
+    <div class="content-scroll" id="content-scroll">
+
+      <!-- ==================== PAGE: DASHBOARD ==================== -->
+      <div class="page active" id="page-dashboard">
+        <h1 class="page-title">Dashboard</h1>
+
+        <!-- Hero Stats -->
+        <div class="hero-stats cols-4">
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">&#8377;43,966</div>
+            <div class="stat-label">Net Pay</div>
+          </div>
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">74%</div>
+            <div class="stat-label">Attendance</div>
+          </div>
+          <div class="hero-stat c-amber">
+            <div class="stat-value c-amber">31</div>
+            <div class="stat-label">Leaves Available</div>
+          </div>
+          <div class="hero-stat c-rose">
+            <div class="stat-value c-rose">3</div>
+            <div class="stat-label">Announcements</div>
+          </div>
+        </div>
+
+        <!-- Announcements -->
+        <div class="glass-card">
+          <div class="glass-card-header">
+            <div class="glass-card-title">Announcements &amp; Deadlines</div>
+          </div>
+          <div class="card-list">
+            <div class="card-list-item">
+              <div class="item-icon">&#9200;</div>
+              <div class="item-body">
+                <div class="item-title">Investment Proof Submission Deadline</div>
+                <div class="item-desc">Submit your investment proofs before the deadline</div>
+              </div>
+              <div class="item-end">
+                <span class="tag tag-rose">Jul 15, 2026</span>
+              </div>
+            </div>
+            <div class="card-list-item">
+              <div class="item-icon">&#128203;</div>
+              <div class="item-body">
+                <div class="item-title">Flexi Benefit Selection Window</div>
+                <div class="item-desc">Choose your flexi benefit components</div>
+              </div>
+              <div class="item-end">
+                <span class="tag tag-amber">Jul 01-10, 2026</span>
+              </div>
+            </div>
+            <div class="card-list-item">
+              <div class="item-icon">&#9989;</div>
+              <div class="item-body">
+                <div class="item-title">Salary Revision Effective</div>
+                <div class="item-desc">Annual salary revision takes effect</div>
+              </div>
+              <div class="item-end">
+                <span class="tag tag-mint">Aug 01, 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Row -->
+        <div class="three-col">
+          <!-- Leave Balance -->
+          <div class="glass-card">
+            <div class="glass-card-header"><div class="glass-card-title">Leave Balance</div></div>
+            <div class="leave-row">
+              <svg class="donut-small" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#9d8cf8" stroke-width="4" stroke-dasharray="66 22" stroke-dashoffset="25" stroke-linecap="round"/></svg>
+              <div class="leave-name">Casual Leave</div>
+              <div class="leave-usage" style="color:var(--violet)">3 used of 12</div>
+            </div>
+            <div class="leave-row">
+              <svg class="donut-small" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#f0b429" stroke-width="4" stroke-dasharray="73 15" stroke-dashoffset="25" stroke-linecap="round"/></svg>
+              <div class="leave-name">Sick Leave</div>
+              <div class="leave-usage" style="color:var(--amber)">1 used of 6</div>
+            </div>
+            <div class="leave-row">
+              <svg class="donut-small" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#5ee6b8" stroke-width="4" stroke-dasharray="88 0" stroke-dashoffset="25" stroke-linecap="round"/></svg>
+              <div class="leave-name">Earned Leave</div>
+              <div class="leave-usage" style="color:var(--mint)">0 used of 15</div>
+            </div>
+            <div class="leave-row">
+              <svg class="donut-small" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#f87171" stroke-width="4" stroke-dasharray="88 0" stroke-dashoffset="25" stroke-linecap="round"/></svg>
+              <div class="leave-name">Comp Off</div>
+              <div class="leave-usage" style="color:var(--rose)">0 used of 2</div>
+            </div>
+          </div>
+
+          <!-- Attendance -->
+          <div class="glass-card" style="text-align:center">
+            <div class="glass-card-header"><div class="glass-card-title">Attendance</div></div>
+            <svg class="donut-big" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>
+              <circle cx="18" cy="18" r="14" fill="none" stroke="#5ee6b8" stroke-width="3" stroke-dasharray="65 23" stroke-dashoffset="25" stroke-linecap="round"/>
+              <text x="18" y="19" text-anchor="middle" dominant-baseline="middle" fill="#5ee6b8" font-size="8" font-weight="800">74%</text>
+            </svg>
+            <div class="att-grid">
+              <div class="att-cell"><div class="att-num" style="color:var(--mint)">20</div><div class="att-lbl">Present</div></div>
+              <div class="att-cell"><div class="att-num" style="color:var(--rose)">1</div><div class="att-lbl">Absent</div></div>
+              <div class="att-cell"><div class="att-num" style="color:var(--violet)">3</div><div class="att-lbl">WFH</div></div>
+              <div class="att-cell"><div class="att-num" style="color:var(--amber)">1</div><div class="att-lbl">Late</div></div>
+              <div class="att-cell"><div class="att-num" style="color:var(--text)">2</div><div class="att-lbl">Holidays</div></div>
+            </div>
+          </div>
+
+          <!-- Celebrations -->
+          <div class="glass-card">
+            <div class="glass-card-header"><div class="glass-card-title">Celebrations</div></div>
+            <div class="celeb-item"><div class="celeb-icon">&#127874;</div><div class="celeb-name">Priya Sharma</div><div class="celeb-date">Jul 02</div></div>
+            <div class="celeb-item"><div class="celeb-icon">&#127881;</div><div class="celeb-name">Rahul Verma</div><div class="celeb-date">Jul 05</div></div>
+            <div class="celeb-item"><div class="celeb-icon">&#127874;</div><div class="celeb-name">Anita Desai</div><div class="celeb-date">Jul 12</div></div>
+            <div class="celeb-item"><div class="celeb-icon">&#127881;</div><div class="celeb-name">Karan Patel</div><div class="celeb-date">Jul 18</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: INVESTMENT DECLARATIONS ==================== -->
+      <div class="page" id="page-investment-declarations">
+        <h1 class="page-title">My Investment Declarations</h1>
+        <div class="hero-stats cols-2">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">FY 2025-26</div>
+            <div class="stat-label">Financial Year</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">Financial Year 2025-2026</div>
+            <div class="stat-label">Assessment Year</div>
+          </div>
+        </div>
+        <div class="glass-card" style="text-align:center;padding:40px">
+          <p style="color:var(--muted);margin-bottom:20px">Declare your investments for tax saving under various sections</p>
+          <button class="btn-cta" onclick="navigateTo('declare-investments')">Declare Investments &#8594;</button>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: DECLARE INVESTMENTS ==================== -->
+      <div class="page" id="page-declare-investments">
+        <div class="breadcrumb">
+          <a onclick="navigateTo('investment-declarations')">My Investment Declarations</a>
+          <span>&#8250;</span>
+          <span>Declare Investments</span>
+        </div>
+        <h1 class="page-title">Declare Investments</h1>
+
+        <!-- Info Strip -->
+        <div class="info-strip">
+          <div class="info-cell"><div class="cell-label">DOJ</div><div class="cell-value">01/04/2025</div></div>
+          <div class="info-cell"><div class="cell-label">PAN</div><div class="cell-value">xxxxxx236C</div></div>
+          <div class="info-cell"><div class="cell-label">DOB</div><div class="cell-value">01/01/1994</div></div>
+          <div class="info-cell"><div class="cell-label">Type</div><div class="cell-value"><span class="tag tag-violet">DECLARED</span></div></div>
+        </div>
+
+        <!-- Hero Stats -->
+        <div class="hero-stats cols-3">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet" id="total-deductions">&#8377;0.00</div>
+            <div class="stat-label">Total Deductions</div>
+          </div>
+          <div class="hero-stat c-amber">
+            <div class="stat-value c-amber">0 of 8</div>
+            <div class="stat-label">Sections Filled</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint" id="regime-display">New</div>
+            <div class="stat-label">Tax Regime</div>
+          </div>
+        </div>
+
+        <!-- Bento Grid -->
+        <div class="bento-grid">
+          <div class="bento-card" onclick="openModal('modal-rent')">
+            <div class="bento-icon">&#127968;</div>
+            <div class="bento-title">Rent Payment</div>
+            <div class="bento-sub">1 entry</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-80c')">
+            <div class="bento-icon">&#128203;</div>
+            <div class="bento-title">Section 80C</div>
+            <div class="bento-sub">0 of 15 filled</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-other')">
+            <div class="bento-icon">&#128196;</div>
+            <div class="bento-title">Other Sections</div>
+            <div class="bento-sub">0 of 16 filled</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-income')">
+            <div class="bento-icon">&#128176;</div>
+            <div class="bento-title">Income Sources</div>
+            <div class="bento-sub">0 of 3 filled</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-rose" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-selfprop')">
+            <div class="bento-icon">&#127969;</div>
+            <div class="bento-title">Self Property</div>
+            <div class="bento-sub">Not filled</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-letprop')">
+            <div class="bento-icon">&#127970;</div>
+            <div class="bento-title">Let Property</div>
+            <div class="bento-sub">Not filled</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-prev-emp')">
+            <div class="bento-icon">&#128188;</div>
+            <div class="bento-title">Previous Employment</div>
+            <div class="bento-sub">Not filled</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-taxcalc')">
+            <div class="bento-icon">&#129518;</div>
+            <div class="bento-title">Tax Calculator</div>
+            <div class="bento-sub">16 line items</div>
+            <div class="bento-amount">View</div>
+            <div class="progress-bar"><div class="progress-fill c-rose" style="width:50%"></div></div>
+          </div>
+        </div>
+
+        <!-- Declaration -->
+        <div class="checkbox-row">
+          <input type="checkbox" id="decl-check-inv">
+          <label for="decl-check-inv">I hereby declare that the information provided above is true and correct to the best of my knowledge. I understand that any false declaration may lead to penalties under the Income Tax Act.</label>
+        </div>
+
+        <!-- Sticky Footer for Declare Investments -->
+        <div class="sticky-footer" id="footer-declare">
+          <div class="footer-left">
+            <div class="toggle-group">
+              <button class="toggle-btn" onclick="setRegime('Old')" id="regime-old">Old</button>
+              <button class="toggle-btn active" onclick="setRegime('New')" id="regime-new">New</button>
+            </div>
+            <div style="font-size:13px;color:var(--muted)">Total Deductions: <strong style="color:var(--violet)">&#8377;0.00</strong></div>
+          </div>
+          <div class="footer-right">
+            <button class="btn-cta">Submit Declaration</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: ACTUAL PROOF SUBMISSIONS ==================== -->
+      <div class="page" id="page-actual-proof">
+        <h1 class="page-title">My Actual Proof Submissions</h1>
+        <div class="hero-stats cols-2">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">FY 2025-26</div>
+            <div class="stat-label">Financial Year</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">Financial Year 2025-2026</div>
+            <div class="stat-label">Assessment Year</div>
+          </div>
+        </div>
+        <div class="glass-card" style="text-align:center;padding:40px">
+          <p style="color:var(--muted);margin-bottom:20px">Submit actual proofs for your declared investments</p>
+          <button class="btn-cta" onclick="navigateTo('proof-form')">Submit Proof &#8594;</button>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: ACTUAL PROOF FORM ==================== -->
+      <div class="page" id="page-proof-form">
+        <div class="breadcrumb">
+          <a onclick="navigateTo('actual-proof')">My Actual Proof Submissions</a>
+          <span>&#8250;</span>
+          <span>Submit Proofs</span>
+        </div>
+        <h1 class="page-title">Actual Proof Submission</h1>
+
+        <div class="info-strip">
+          <div class="info-cell"><div class="cell-label">DOJ</div><div class="cell-value">01/04/2025</div></div>
+          <div class="info-cell"><div class="cell-label">PAN</div><div class="cell-value">xxxxxx236C</div></div>
+          <div class="info-cell"><div class="cell-label">DOB</div><div class="cell-value">01/01/1994</div></div>
+          <div class="info-cell"><div class="cell-label">Type</div><div class="cell-value"><span class="tag tag-mint">ACTUAL</span></div></div>
+        </div>
+
+        <div class="hero-stats cols-3">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">&#8377;0.00</div>
+            <div class="stat-label">Total Declared</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">&#8377;0.00</div>
+            <div class="stat-label">Total Actual</div>
+          </div>
+          <div class="hero-stat c-amber">
+            <div class="stat-value c-amber">0 of 8</div>
+            <div class="stat-label">Proofs Submitted</div>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card" onclick="openModal('modal-proof-rent')">
+            <div class="bento-icon">&#127968;</div>
+            <div class="bento-title">Rent Payment</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-80c')">
+            <div class="bento-icon">&#128203;</div>
+            <div class="bento-title">Section 80C</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-other')">
+            <div class="bento-icon">&#128196;</div>
+            <div class="bento-title">Other Sections</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-income')">
+            <div class="bento-icon">&#128176;</div>
+            <div class="bento-title">Income Sources</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-rose" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-selfprop')">
+            <div class="bento-icon">&#127969;</div>
+            <div class="bento-title">Self Property</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-letprop')">
+            <div class="bento-icon">&#127970;</div>
+            <div class="bento-title">Let Property</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-prev')">
+            <div class="bento-icon">&#128188;</div>
+            <div class="bento-title">Previous Employment</div>
+            <div class="bento-sub">Declared: &#8377;0.00</div>
+            <div class="bento-amount">&#8377;0.00</div>
+            <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-proof-taxcalc')">
+            <div class="bento-icon">&#129518;</div>
+            <div class="bento-title">Tax Calculator</div>
+            <div class="bento-sub">16 line items</div>
+            <div class="bento-amount">View</div>
+            <div class="progress-bar"><div class="progress-fill c-rose" style="width:50%"></div></div>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="decl-check-proof">
+          <label for="decl-check-proof">I hereby declare that the proofs submitted are genuine and correspond to the investments declared. I understand that any false submission may lead to penalties.</label>
+        </div>
+
+        <div class="sticky-footer" id="footer-proof">
+          <div class="footer-left">
+            <div style="font-size:13px;color:var(--muted)">Total Actual: <strong style="color:var(--mint)">&#8377;0.00</strong></div>
+          </div>
+          <div class="footer-right">
+            <button class="btn-cta">Submit Proofs</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: FLEXI PLANNER ==================== -->
+      <div class="page" id="page-flexi-planner">
+        <h1 class="page-title">Flexi Planner</h1>
+
+        <div class="info-strip">
+          <div class="info-cell"><div class="cell-label">Employee ID</div><div class="cell-value">VAGPG3001</div></div>
+          <div class="info-cell"><div class="cell-label">Name</div><div class="cell-value">Mahesh Kumar</div></div>
+          <div class="info-cell"><div class="cell-label">DOJ</div><div class="cell-value">01/04/2025</div></div>
+        </div>
+
+        <div class="hero-stats cols-3">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">&#8377;5,96,023</div>
+            <div class="stat-label">Total CTC</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">&#8377;0</div>
+            <div class="stat-label">Total Flexi</div>
+          </div>
+          <div class="hero-stat c-amber">
+            <div class="stat-value c-amber">6</div>
+            <div class="stat-label">Components</div>
+          </div>
+        </div>
+
+        <!-- CTC Components -->
+        <div class="glass-card">
+          <div class="glass-card-header"><div class="glass-card-title">CTC Components</div></div>
+          <div class="card-list">
+            <div class="card-list-item" onclick="openModal('modal-flexi-basic')">
+              <div class="item-icon">&#128179;</div>
+              <div class="item-body"><div class="item-title">Basic Salary</div><div class="item-desc">Fixed component</div></div>
+              <div class="item-end"><div class="item-amount">&#8377;3,00,000</div><div class="item-tag"><span class="tag tag-mint">FIXED</span></div></div>
+            </div>
+            <div class="card-list-item" onclick="openModal('modal-flexi-hra')">
+              <div class="item-icon">&#127968;</div>
+              <div class="item-body"><div class="item-title">HRA</div><div class="item-desc">House Rent Allowance</div></div>
+              <div class="item-end"><div class="item-amount">&#8377;1,50,000</div><div class="item-tag"><span class="tag tag-mint">FIXED</span></div></div>
+            </div>
+            <div class="card-list-item" onclick="openModal('modal-flexi-special')">
+              <div class="item-icon">&#11088;</div>
+              <div class="item-body"><div class="item-title">Special Allowance</div><div class="item-desc">Variable component</div></div>
+              <div class="item-end"><div class="item-amount">&#8377;1,00,000</div><div class="item-tag"><span class="tag tag-violet">VARIABLE</span></div></div>
+            </div>
+            <div class="card-list-item" onclick="openModal('modal-flexi-pf')">
+              <div class="item-icon">&#128178;</div>
+              <div class="item-body"><div class="item-title">Provident Fund</div><div class="item-desc">Employer contribution</div></div>
+              <div class="item-end"><div class="item-amount">&#8377;21,600</div><div class="item-tag"><span class="tag tag-amber">STATUTORY</span></div></div>
+            </div>
+            <div class="card-list-item" onclick="openModal('modal-flexi-grat')">
+              <div class="item-icon">&#127873;</div>
+              <div class="item-body"><div class="item-title">Gratuity</div><div class="item-desc">Statutory benefit</div></div>
+              <div class="item-end"><div class="item-amount">&#8377;14,423</div><div class="item-tag"><span class="tag tag-amber">STATUTORY</span></div></div>
+            </div>
+            <div class="card-list-item" onclick="openModal('modal-flexi-med')">
+              <div class="item-icon">&#9764;</div>
+              <div class="item-body"><div class="item-title">Medical Allowance</div><div class="item-desc">Health benefit</div></div>
+              <div class="item-end"><div class="item-amount">&#8377;10,000</div><div class="item-tag"><span class="tag tag-mint">FIXED</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakup Components (Flexi) -->
+        <div class="glass-card">
+          <div class="glass-card-header"><div class="glass-card-title">Breakup Components (Flexi Benefits)</div></div>
+          <div class="bento-grid" style="margin-bottom:0">
+            <div class="bento-card" onclick="openModal('modal-flexi-rent-comp')">
+              <div class="bento-icon">&#127968;</div>
+              <div class="bento-title">Rent</div>
+              <div class="bento-sub">Max &#8377;1,50,000</div>
+              <div class="bento-amount">&#8377;0</div>
+              <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+            </div>
+            <div class="bento-card" onclick="openModal('modal-flexi-food')">
+              <div class="bento-icon">&#127860;</div>
+              <div class="bento-title">Food Coupons</div>
+              <div class="bento-sub">Max &#8377;26,400</div>
+              <div class="bento-amount">&#8377;0</div>
+              <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+            </div>
+            <div class="bento-card" onclick="openModal('modal-flexi-fuel')">
+              <div class="bento-icon">&#9981;</div>
+              <div class="bento-title">Fuel</div>
+              <div class="bento-sub">Max &#8377;19,200</div>
+              <div class="bento-amount">&#8377;0</div>
+              <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+            </div>
+            <div class="bento-card" onclick="openModal('modal-flexi-lta')">
+              <div class="bento-icon">&#9992;</div>
+              <div class="bento-title">LTA</div>
+              <div class="bento-sub">Max &#8377;40,000</div>
+              <div class="bento-amount">&#8377;0</div>
+              <div class="progress-bar"><div class="progress-fill c-rose" style="width:0%"></div></div>
+            </div>
+            <div class="bento-card" onclick="openModal('modal-flexi-tel')">
+              <div class="bento-icon">&#128222;</div>
+              <div class="bento-title">Telephone</div>
+              <div class="bento-sub">Max &#8377;12,000</div>
+              <div class="bento-amount">&#8377;0</div>
+              <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+            </div>
+            <div class="bento-card" onclick="openModal('modal-flexi-driver')">
+              <div class="bento-icon">&#128664;</div>
+              <div class="bento-title">Driver</div>
+              <div class="bento-sub">Max &#8377;10,000</div>
+              <div class="bento-amount">&#8377;0</div>
+              <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="decl-check-flexi">
+          <label for="decl-check-flexi">I hereby confirm my flexi benefit selections. I understand these selections are applicable for the current financial year and cannot be changed once submitted.</label>
+        </div>
+
+        <div class="sticky-footer" id="footer-flexi">
+          <div class="footer-left">
+            <div style="font-size:13px;color:var(--muted)">Total Flexi: <strong style="color:var(--mint)">&#8377;0</strong></div>
+          </div>
+          <div class="footer-right">
+            <button class="btn-cta">Submit Flexi Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: VPF DECLARATIONS ==================== -->
+      <div class="page" id="page-vpf">
+        <h1 class="page-title">VPF Declarations</h1>
+
+        <div class="hero-stats cols-2">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">2</div>
+            <div class="stat-label">Declarations</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">&#8377;12,000</div>
+            <div class="stat-label">Total VPF</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="glass-card-title">VPF Declarations</div>
+          <button class="fab" onclick="openModal('modal-vpf-new')">+ New Declaration</button>
+        </div>
+
+        <div class="card-list">
+          <div class="card-list-item" onclick="openModal('modal-vpf-edit')">
+            <div class="item-icon">&#128178;</div>
+            <div class="item-body">
+              <div class="item-title">June 2026</div>
+              <div class="item-desc">VPF Contribution</div>
+            </div>
+            <div class="item-end">
+              <div class="item-amount">&#8377;6,000</div>
+              <div class="item-tag"><span class="tag tag-mint">ACTIVE</span></div>
+            </div>
+          </div>
+          <div class="card-list-item" onclick="openModal('modal-vpf-edit')">
+            <div class="item-icon">&#128178;</div>
+            <div class="item-body">
+              <div class="item-title">March 2026</div>
+              <div class="item-desc">VPF Contribution</div>
+            </div>
+            <div class="item-end">
+              <div class="item-amount">&#8377;6,000</div>
+              <div class="item-tag"><span class="tag tag-mint">ACTIVE</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: NPS DECLARATIONS ==================== -->
+      <div class="page" id="page-nps">
+        <h1 class="page-title">NPS Declarations</h1>
+
+        <div class="hero-stats cols-2">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">1</div>
+            <div class="stat-label">Declarations</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">&#8377;0</div>
+            <div class="stat-label">Total NPS</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="glass-card-title">NPS Declarations</div>
+          <button class="fab" onclick="openModal('modal-nps-new')">+ New Declaration</button>
+        </div>
+
+        <div class="card-list">
+          <div class="card-list-item" onclick="openModal('modal-nps-edit')">
+            <div class="item-icon">&#128200;</div>
+            <div class="item-body">
+              <div class="item-title">Not set</div>
+              <div class="item-desc">NPS Contribution - 0%</div>
+            </div>
+            <div class="item-end">
+              <div class="item-amount">&#8377;0</div>
+              <div class="item-tag"><span class="tag tag-amber">PENDING</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: VEHICLE INFORMATION ==================== -->
+      <div class="page" id="page-vehicle">
+        <h1 class="page-title">Vehicle Information</h1>
+
+        <!-- Stepper -->
+        <div class="stepper">
+          <div class="step active" id="v-step-1-dot">
+            <div class="step-circle">1</div>
+            <div class="step-label">Vehicle Details</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="v-step-2-dot">
+            <div class="step-circle">2</div>
+            <div class="step-label">Declaration</div>
+          </div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="vehicle-step1">
+          <div class="info-strip">
+            <div class="info-cell"><div class="cell-label">Employee ID</div><div class="cell-value">VAGPG3001</div></div>
+            <div class="info-cell"><div class="cell-label">Name</div><div class="cell-value">Mahesh Kumar</div></div>
+            <div class="info-cell"><div class="cell-label">DOJ</div><div class="cell-value">01/04/2025</div></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="glass-card-title">Vehicles</div>
+            <button class="fab" onclick="openModal('modal-vehicle-add')">+ Add Vehicle</button>
+          </div>
+
+          <div class="card-list" style="margin-bottom:24px">
+            <div class="card-list-item" onclick="openModal('modal-vehicle-add')">
+              <div class="item-icon">&#128663;</div>
+              <div class="item-body">
+                <div class="item-title">Four Wheeler &gt;1600cc</div>
+                <div class="item-desc">Self Owned</div>
+              </div>
+              <div class="item-end">
+                <div class="item-tag"><span class="tag tag-mint">ACTIVE</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:right">
+            <button class="btn-cta" onclick="vehicleStep(2)">Next &#8594;</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="vehicle-step2" style="display:none">
+          <div class="glass-card">
+            <div class="glass-card-header"><div class="glass-card-title">Vehicle Summary</div></div>
+            <div class="card-list">
+              <div class="card-list-item" style="cursor:default">
+                <div class="item-icon">&#128663;</div>
+                <div class="item-body">
+                  <div class="item-title">Four Wheeler &gt;1600cc</div>
+                  <div class="item-desc">Self Owned &bull; Driver Salary: &#8377;900/month</div>
+                </div>
+                <div class="item-end">
+                  <div class="item-tag"><span class="tag tag-mint">ACTIVE</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="decl-check-vehicle">
+            <label for="decl-check-vehicle">I hereby declare that the vehicle information provided is true and correct. I understand that the perquisite value will be computed based on this information as per Income Tax rules.</label>
+          </div>
+
+          <div style="display:flex;gap:12px;justify-content:flex-end">
+            <button class="btn-secondary" onclick="vehicleStep(1)">&#8592; Back</button>
+            <button class="btn-cta">Submit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: CLAIM REIMBURSEMENT ==================== -->
+      <div class="page" id="page-claim">
+        <h1 class="page-title">Claim Reimbursement</h1>
+
+        <div class="hero-stats cols-4">
+          <div class="hero-stat c-violet">
+            <div class="stat-value c-violet">&#8377;1,26,000</div>
+            <div class="stat-label">Eligible</div>
+          </div>
+          <div class="hero-stat c-mint">
+            <div class="stat-value c-mint">&#8377;0</div>
+            <div class="stat-label">Claimed</div>
+          </div>
+          <div class="hero-stat c-amber">
+            <div class="stat-value c-amber">&#8377;0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="hero-stat c-rose">
+            <div class="stat-value c-rose">&#8377;0</div>
+            <div class="stat-label">Rejected</div>
+          </div>
+        </div>
+
+        <div class="bento-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="bento-card" onclick="openModal('modal-claim-medical')">
+            <div class="bento-icon">&#9764;</div>
+            <div class="bento-title">Medical</div>
+            <div class="bento-sub">Eligible &#8377;15,000</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-claim-lta')">
+            <div class="bento-icon">&#9992;</div>
+            <div class="bento-title">LTA</div>
+            <div class="bento-sub">Eligible &#8377;40,000</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-claim-food')">
+            <div class="bento-icon">&#127860;</div>
+            <div class="bento-title">Food Coupons</div>
+            <div class="bento-sub">Eligible &#8377;26,400</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-claim-fuel')">
+            <div class="bento-icon">&#9981;</div>
+            <div class="bento-title">Fuel</div>
+            <div class="bento-sub">Eligible &#8377;19,200</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-rose" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-claim-tel')">
+            <div class="bento-icon">&#128222;</div>
+            <div class="bento-title">Telephone</div>
+            <div class="bento-sub">Eligible &#8377;12,000</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-violet" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-claim-driver')">
+            <div class="bento-icon">&#128664;</div>
+            <div class="bento-title">Driver</div>
+            <div class="bento-sub">Eligible &#8377;10,000</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-mint" style="width:0%"></div></div>
+          </div>
+          <div class="bento-card" onclick="openModal('modal-claim-other')">
+            <div class="bento-icon">&#128230;</div>
+            <div class="bento-title">Other</div>
+            <div class="bento-sub">Eligible &#8377;3,400</div>
+            <div class="bento-amount">&#8377;0</div>
+            <div class="progress-bar"><div class="progress-fill c-amber" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-scroll -->
+  </div><!-- /main-area -->
+</div><!-- /app-shell -->
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- RENT PAYMENT MODAL -->
+<div class="modal-backdrop" id="modal-rent" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#127968; Rent Payment</div>
+      <div class="modal-close" onclick="closeModal('modal-rent')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div id="rent-entries">
+        <div class="glass-card" style="margin-bottom:12px">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">From</label><input type="month" value="2025-04"></div>
+            <div class="form-group"><label class="form-label">To</label><input type="month" value="2026-03"></div>
+            <div class="form-group"><label class="form-label">Metro City</label><select><option>Yes</option><option>No</option></select></div>
+            <div class="form-group"><label class="form-label">Monthly Amount (&#8377;)</label><input type="number" placeholder="0.00"></div>
+            <div class="form-group"><label class="form-label">Landlord PAN</label><input type="text" placeholder="ABCDE1234F"></div>
+            <div class="form-group"><label class="form-label">Landlord Name</label><input type="text" placeholder="Enter landlord name"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="addRentEntry()" style="margin-top:8px">+ Add Entry</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-rent')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 80C MODAL -->
+<div class="modal-backdrop" id="modal-80c" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128203; Section 80C Deductions</div>
+      <div class="modal-close" onclick="closeModal('modal-80c')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="deduction-item"><div class="ded-name">Life Insurance Premium</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">PPF</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">ELSS (Tax Saving MF)</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">NSC</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Tax Saving FD (5yr)</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Home Loan Principal</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Sukanya Samriddhi</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Children Tuition Fee</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Stamp Duty</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">NPS (80CCD-1)</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">EPF (Employee)</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">SCSS</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">ULIP</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Nabard Bonds</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Other 80C</div><div class="ded-limit"><span class="tag tag-violet">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px">* Overall 80C limit is &#8377;1,50,000</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-80c')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- OTHER SECTIONS MODAL -->
+<div class="modal-backdrop" id="modal-other" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128196; Other Sections</div>
+      <div class="modal-close" onclick="closeModal('modal-other')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="deduction-item"><div class="ded-name">80D - Medical Insurance (Self)</div><div class="ded-limit"><span class="tag tag-amber">Max 25,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80D - Medical Insurance (Parents)</div><div class="ded-limit"><span class="tag tag-amber">Max 50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80D - Preventive Health Checkup</div><div class="ded-limit"><span class="tag tag-amber">Max 5,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80DD - Disabled Dependent</div><div class="ded-limit"><span class="tag tag-amber">Max 1,25,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80DDB - Medical Treatment</div><div class="ded-limit"><span class="tag tag-amber">Max 1,00,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80E - Education Loan Interest</div><div class="ded-limit"><span class="tag tag-amber">No Limit</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80EE - Home Loan Interest (FTB)</div><div class="ded-limit"><span class="tag tag-amber">Max 50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80G - Donations (100%)</div><div class="ded-limit"><span class="tag tag-amber">100%</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80G - Donations (50%)</div><div class="ded-limit"><span class="tag tag-amber">50%</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80GG - Rent (No HRA)</div><div class="ded-limit"><span class="tag tag-amber">Max 60,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80TTA - Savings Interest</div><div class="ded-limit"><span class="tag tag-amber">Max 10,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80U - Disability (Self)</div><div class="ded-limit"><span class="tag tag-amber">Max 1,25,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80CCD(1B) - NPS Extra</div><div class="ded-limit"><span class="tag tag-amber">Max 50,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80CCD(2) - NPS Employer</div><div class="ded-limit"><span class="tag tag-amber">10% of Basic</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">24(b) - Home Loan Interest</div><div class="ded-limit"><span class="tag tag-amber">Max 2,00,000</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">80EEA - Affordable Housing</div><div class="ded-limit"><span class="tag tag-amber">Max 1,50,000</span></div><input type="number" placeholder="0.00"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-other')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- INCOME SOURCES MODAL -->
+<div class="modal-backdrop" id="modal-income" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128176; Income Sources</div>
+      <div class="modal-close" onclick="closeModal('modal-income')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="deduction-item"><div class="ded-name">Interest from Savings Account</div><div class="ded-limit"><span class="tag tag-rose">Income</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Interest from Fixed Deposits</div><div class="ded-limit"><span class="tag tag-rose">Income</span></div><input type="number" placeholder="0.00"></div>
+      <div class="deduction-item"><div class="ded-name">Other Income</div><div class="ded-limit"><span class="tag tag-rose">Income</span></div><input type="number" placeholder="0.00"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-income')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- SELF PROPERTY MODAL -->
+<div class="modal-backdrop" id="modal-selfprop" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#127969; Self-Occupied Property</div>
+      <div class="modal-close" onclick="closeModal('modal-selfprop')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Property Address</label><input type="text" placeholder="Enter address"></div>
+        <div class="form-group"><label class="form-label">Lender Name</label><input type="text" placeholder="Bank/NBFC name"></div>
+        <div class="form-group"><label class="form-label">Lender PAN</label><input type="text" placeholder="ABCDE1234F"></div>
+        <div class="form-group"><label class="form-label">Loan Account No.</label><input type="text" placeholder="Loan account number"></div>
+        <div class="form-group"><label class="form-label">Interest Paid (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Principal Paid (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Construction Completed</label><select><option>Yes</option><option>No</option></select></div>
+        <div class="form-group"><label class="form-label">Possession Date</label><input type="date"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-selfprop')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- LET PROPERTY MODAL -->
+<div class="modal-backdrop" id="modal-letprop" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#127970; Let-Out Property</div>
+      <div class="modal-close" onclick="closeModal('modal-letprop')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Property Address</label><input type="text" placeholder="Enter address"></div>
+        <div class="form-group"><label class="form-label">Tenant Name</label><input type="text" placeholder="Tenant name"></div>
+        <div class="form-group"><label class="form-label">Tenant PAN</label><input type="text" placeholder="ABCDE1234F"></div>
+        <div class="form-group"><label class="form-label">Annual Rent Received (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Municipal Taxes Paid (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Interest on Loan (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Lender Name</label><input type="text" placeholder="Bank/NBFC name"></div>
+        <div class="form-group"><label class="form-label">Lender PAN</label><input type="text" placeholder="ABCDE1234F"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-letprop')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIOUS EMPLOYMENT MODAL -->
+<div class="modal-backdrop" id="modal-prev-emp" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128188; Previous Employment</div>
+      <div class="modal-close" onclick="closeModal('modal-prev-emp')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Employer Name</label><input type="text" placeholder="Previous employer"></div>
+        <div class="form-group"><label class="form-label">Employer TAN</label><input type="text" placeholder="TAN number"></div>
+        <div class="form-group"><label class="form-label">From</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">To</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Gross Salary (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">TDS Deducted (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">PF Deducted (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Professional Tax (&#8377;)</label><input type="number" placeholder="0.00"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-prev-emp')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAX CALCULATOR MODAL -->
+<div class="modal-backdrop" id="modal-taxcalc" onclick="closeModalBackdrop(event)">
+  <div class="modal" style="max-width:800px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#129518; Tax Calculator</div>
+      <div class="modal-close" onclick="closeModal('modal-taxcalc')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <table class="tax-table">
+        <thead><tr><th>Particulars</th><th class="amount">New Regime (&#8377;)</th><th class="amount">Old Regime (&#8377;)</th></tr></thead>
+        <tbody>
+          <tr><td>Gross Salary</td><td class="amount">5,96,023</td><td class="amount">5,96,023</td></tr>
+          <tr><td>Standard Deduction</td><td class="amount">75,000</td><td class="amount">50,000</td></tr>
+          <tr><td>HRA Exemption</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Professional Tax</td><td class="amount">2,400</td><td class="amount">2,400</td></tr>
+          <tr><td>Section 80C</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Section 80D</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Section 80CCD(1B)</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Other Deductions</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Net Taxable Income</td><td class="amount">5,18,623</td><td class="amount">5,43,623</td></tr>
+          <tr><td>Income Tax</td><td class="amount">14,431</td><td class="amount">29,225</td></tr>
+          <tr><td>Surcharge</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Cess (4%)</td><td class="amount">577</td><td class="amount">1,169</td></tr>
+          <tr><td>87A Rebate</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td><strong>Total Tax Payable</strong></td><td class="amount"><strong style="color:var(--mint)">15,008</strong></td><td class="amount"><strong style="color:var(--amber)">30,394</strong></td></tr>
+          <tr><td>TDS Already Deducted</td><td class="amount">7,504</td><td class="amount">7,504</td></tr>
+          <tr><td><strong>Balance Tax</strong></td><td class="amount"><strong style="color:var(--mint)">7,504</strong></td><td class="amount"><strong style="color:var(--amber)">22,890</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-taxcalc')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROOF MODALS (reusable pattern) -->
+<div class="modal-backdrop" id="modal-proof-rent" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#127968; Rent Payment - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-rent')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Declared</div><div class="cell-value">&#8377;0.00</div></div>
+        <div class="info-cell"><div class="cell-label">Actual</div><div class="cell-value" style="color:var(--mint)">&#8377;0.00</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">From</label><input type="month" value="2025-04"></div>
+        <div class="form-group"><label class="form-label">To</label><input type="month" value="2026-03"></div>
+        <div class="form-group"><label class="form-label">Actual Amount (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Upload Proof</label><input type="file"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-rent')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-80c" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128203; Section 80C - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-80c')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="deduction-item"><div class="ded-name">Life Insurance Premium</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-violet" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">PPF</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-violet" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">ELSS</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-violet" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">NSC</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-violet" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">Tax Saving FD</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-violet" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div style="text-align:center;padding:12px"><button class="btn-secondary"><span>&#128206;</span> Upload All Proofs</button></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-80c')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-other" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128196; Other Sections - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-other')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="deduction-item"><div class="ded-name">80D - Medical Insurance (Self)</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-amber" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">80D - Medical Insurance (Parents)</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-amber" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">80E - Education Loan Interest</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-amber" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div style="text-align:center;padding:12px"><button class="btn-secondary"><span>&#128206;</span> Upload All Proofs</button></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-other')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-income" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128176; Income Sources - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-income')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="deduction-item"><div class="ded-name">Savings Interest</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-rose" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">FD Interest</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-rose" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+      <div class="deduction-item"><div class="ded-name">Other Income</div><div style="display:flex;gap:8px;align-items:center"><span class="tag tag-rose" style="white-space:nowrap">Decl: 0</span><input type="number" placeholder="Actual"></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-income')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-selfprop" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#127969; Self Property - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-selfprop')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Declared Interest</div><div class="cell-value">&#8377;0.00</div></div>
+        <div class="info-cell"><div class="cell-label">Actual Interest</div><div class="cell-value" style="color:var(--mint)">&#8377;0.00</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Actual Interest Paid (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Upload Certificate</label><input type="file"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-selfprop')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-letprop" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#127970; Let Property - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-letprop')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Declared Rent</div><div class="cell-value">&#8377;0.00</div></div>
+        <div class="info-cell"><div class="cell-label">Actual Rent</div><div class="cell-value" style="color:var(--mint)">&#8377;0.00</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Actual Rent Received (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Upload Proof</label><input type="file"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-letprop')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-prev" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#128188; Previous Employment - Actual Proof</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-prev')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Actual Gross Salary (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Actual TDS (&#8377;)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-group full"><label class="form-label">Upload Form 16</label><input type="file"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-prev')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-proof-taxcalc" onclick="closeModalBackdrop(event)">
+  <div class="modal" style="max-width:800px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">&#129518; Tax Calculator (Actual)</div>
+      <div class="modal-close" onclick="closeModal('modal-proof-taxcalc')">&times;</div>
+    </div>
+    <div class="modal-body">
+      <table class="tax-table">
+        <thead><tr><th>Particulars</th><th class="amount">New Regime (&#8377;)</th><th class="amount">Old Regime (&#8377;)</th></tr></thead>
+        <tbody>
+          <tr><td>Gross Salary</td><td class="amount">5,96,023</td><td class="amount">5,96,023</td></tr>
+          <tr><td>Standard Deduction</td><td class="amount">75,000</td><td class="amount">50,000</td></tr>
+          <tr><td>Total Deductions</td><td class="amount">0</td><td class="amount">0</td></tr>
+          <tr><td>Net Taxable Income</td><td class="amount">5,21,023</td><td class="amount">5,46,023</td></tr>
+          <tr><td><strong>Total Tax Payable</strong></td><td class="amount"><strong style="color:var(--mint)">15,008</strong></td><td class="amount"><strong style="color:var(--amber)">30,394</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cta" onclick="closeModal('modal-proof-taxcalc')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLEXI COMPONENT DETAIL MODALS -->
+<div class="modal-backdrop" id="modal-flexi-basic" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128179; Basic Salary Details</div><div class="modal-close" onclick="closeModal('modal-flexi-basic')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Annual</div><div class="cell-value">&#8377;3,00,000</div></div>
+        <div class="info-cell"><div class="cell-label">Monthly</div><div class="cell-value">&#8377;25,000</div></div>
+        <div class="info-cell"><div class="cell-label">Type</div><div class="cell-value"><span class="tag tag-mint">FIXED</span></div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Basic salary is a fixed component of your CTC. It forms the base for PF, gratuity, and other statutory deductions.</p>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-basic')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-hra" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#127968; HRA Details</div><div class="modal-close" onclick="closeModal('modal-flexi-hra')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Annual</div><div class="cell-value">&#8377;1,50,000</div></div>
+        <div class="info-cell"><div class="cell-label">Monthly</div><div class="cell-value">&#8377;12,500</div></div>
+        <div class="info-cell"><div class="cell-label">% of Basic</div><div class="cell-value">50%</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">House Rent Allowance is tax-exempt subject to rent paid and metro/non-metro city rules.</p>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-hra')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-special" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#11088; Special Allowance Details</div><div class="modal-close" onclick="closeModal('modal-flexi-special')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Annual</div><div class="cell-value">&#8377;1,00,000</div></div>
+        <div class="info-cell"><div class="cell-label">Monthly</div><div class="cell-value">&#8377;8,333</div></div>
+        <div class="info-cell"><div class="cell-label">Type</div><div class="cell-value"><span class="tag tag-violet">VARIABLE</span></div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Special allowance is a fully taxable variable component of your CTC.</p>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-special')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-pf" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128178; Provident Fund Details</div><div class="modal-close" onclick="closeModal('modal-flexi-pf')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Employer Annual</div><div class="cell-value">&#8377;21,600</div></div>
+        <div class="info-cell"><div class="cell-label">Monthly</div><div class="cell-value">&#8377;1,800</div></div>
+        <div class="info-cell"><div class="cell-label">Rate</div><div class="cell-value">12% of &#8377;15,000</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Employer PF contribution at 12% of basic salary (capped at &#8377;15,000 per month).</p>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-pf')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-grat" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#127873; Gratuity Details</div><div class="modal-close" onclick="closeModal('modal-flexi-grat')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Annual</div><div class="cell-value">&#8377;14,423</div></div>
+        <div class="info-cell"><div class="cell-label">Monthly</div><div class="cell-value">&#8377;1,202</div></div>
+        <div class="info-cell"><div class="cell-label">Rate</div><div class="cell-value">4.81% of Basic</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Gratuity is a statutory benefit payable after 5 years of continuous service.</p>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-grat')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-med" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#9764; Medical Allowance Details</div><div class="modal-close" onclick="closeModal('modal-flexi-med')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Annual</div><div class="cell-value">&#8377;10,000</div></div>
+        <div class="info-cell"><div class="cell-label">Monthly</div><div class="cell-value">&#8377;833</div></div>
+        <div class="info-cell"><div class="cell-label">Type</div><div class="cell-value"><span class="tag tag-mint">FIXED</span></div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Medical allowance for health-related expenses. Fully taxable under the new tax regime.</p>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-med')">Close</button></div>
+  </div>
+</div>
+
+<!-- Flexi breakup modals (with slider) -->
+<div class="modal-backdrop" id="modal-flexi-rent-comp" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#127968; Rent - Flexi Component</div><div class="modal-close" onclick="closeModal('modal-flexi-rent-comp')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Max Allowed</div><div class="cell-value">&#8377;1,50,000</div></div>
+        <div class="info-cell"><div class="cell-label">Selected</div><div class="cell-value" id="flexi-rent-val" style="color:var(--violet)">&#8377;0</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label class="form-label">Amount</label><input type="range" min="0" max="150000" value="0" oninput="document.getElementById('flexi-rent-val').textContent='&#8377;'+Number(this.value).toLocaleString('en-IN')"></div>
+      <div class="form-group"><label class="form-label">Or enter amount (&#8377;)</label><input type="number" placeholder="0" max="150000"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-rent-comp')">Done</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-food" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#127860; Food Coupons - Flexi Component</div><div class="modal-close" onclick="closeModal('modal-flexi-food')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Max Allowed</div><div class="cell-value">&#8377;26,400</div></div>
+        <div class="info-cell"><div class="cell-label">Selected</div><div class="cell-value" id="flexi-food-val" style="color:var(--mint)">&#8377;0</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label class="form-label">Amount</label><input type="range" min="0" max="26400" value="0" oninput="document.getElementById('flexi-food-val').textContent='&#8377;'+Number(this.value).toLocaleString('en-IN')"></div>
+      <div class="form-group"><label class="form-label">Or enter amount (&#8377;)</label><input type="number" placeholder="0" max="26400"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-food')">Done</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-fuel" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#9981; Fuel - Flexi Component</div><div class="modal-close" onclick="closeModal('modal-flexi-fuel')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Max Allowed</div><div class="cell-value">&#8377;19,200</div></div>
+        <div class="info-cell"><div class="cell-label">Selected</div><div class="cell-value" id="flexi-fuel-val" style="color:var(--amber)">&#8377;0</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label class="form-label">Amount</label><input type="range" min="0" max="19200" value="0" oninput="document.getElementById('flexi-fuel-val').textContent='&#8377;'+Number(this.value).toLocaleString('en-IN')"></div>
+      <div class="form-group"><label class="form-label">Or enter amount (&#8377;)</label><input type="number" placeholder="0" max="19200"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-fuel')">Done</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-lta" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#9992; LTA - Flexi Component</div><div class="modal-close" onclick="closeModal('modal-flexi-lta')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Max Allowed</div><div class="cell-value">&#8377;40,000</div></div>
+        <div class="info-cell"><div class="cell-label">Selected</div><div class="cell-value" id="flexi-lta-val" style="color:var(--rose)">&#8377;0</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label class="form-label">Amount</label><input type="range" min="0" max="40000" value="0" oninput="document.getElementById('flexi-lta-val').textContent='&#8377;'+Number(this.value).toLocaleString('en-IN')"></div>
+      <div class="form-group"><label class="form-label">Or enter amount (&#8377;)</label><input type="number" placeholder="0" max="40000"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-lta')">Done</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-tel" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128222; Telephone - Flexi Component</div><div class="modal-close" onclick="closeModal('modal-flexi-tel')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Max Allowed</div><div class="cell-value">&#8377;12,000</div></div>
+        <div class="info-cell"><div class="cell-label">Selected</div><div class="cell-value" id="flexi-tel-val" style="color:var(--violet)">&#8377;0</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label class="form-label">Amount</label><input type="range" min="0" max="12000" value="0" oninput="document.getElementById('flexi-tel-val').textContent='&#8377;'+Number(this.value).toLocaleString('en-IN')"></div>
+      <div class="form-group"><label class="form-label">Or enter amount (&#8377;)</label><input type="number" placeholder="0" max="12000"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-tel')">Done</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-flexi-driver" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128664; Driver - Flexi Component</div><div class="modal-close" onclick="closeModal('modal-flexi-driver')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Max Allowed</div><div class="cell-value">&#8377;10,000</div></div>
+        <div class="info-cell"><div class="cell-label">Selected</div><div class="cell-value" id="flexi-driver-val" style="color:var(--mint)">&#8377;0</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label class="form-label">Amount</label><input type="range" min="0" max="10000" value="0" oninput="document.getElementById('flexi-driver-val').textContent='&#8377;'+Number(this.value).toLocaleString('en-IN')"></div>
+      <div class="form-group"><label class="form-label">Or enter amount (&#8377;)</label><input type="number" placeholder="0" max="10000"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cta" onclick="closeModal('modal-flexi-driver')">Done</button></div>
+  </div>
+</div>
+
+<!-- VPF MODALS -->
+<div class="modal-backdrop" id="modal-vpf-new" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128178; New VPF Declaration</div><div class="modal-close" onclick="closeModal('modal-vpf-new')">&times;</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Month</label><select><option>July 2026</option><option>August 2026</option><option>September 2026</option><option>October 2026</option><option>November 2026</option><option>December 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Type</label><select><option>Fixed Amount</option><option>Percentage of Basic</option></select></div>
+        <div class="form-group"><label class="form-label">Amount / %</label><input type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Calculated Monthly</label><input type="text" value="&#8377;0" readonly style="opacity:0.6"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-vpf-new')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-vpf-new')">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-vpf-edit" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128178; Edit VPF Declaration</div><div class="modal-close" onclick="closeModal('modal-vpf-edit')">&times;</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Month</label><input type="text" value="June 2026" readonly style="opacity:0.6"></div>
+        <div class="form-group"><label class="form-label">Type</label><select><option selected>Fixed Amount</option><option>Percentage of Basic</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" value="6000"></div>
+        <div class="form-group"><label class="form-label">Calculated Monthly</label><input type="text" value="&#8377;6,000" readonly style="opacity:0.6"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-vpf-edit')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-vpf-edit')">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- NPS MODALS -->
+<div class="modal-backdrop" id="modal-nps-new" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128200; New NPS Declaration</div><div class="modal-close" onclick="closeModal('modal-nps-new')">&times;</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Effective Month</label><select><option>July 2026</option><option>August 2026</option><option>September 2026</option></select></div>
+        <div class="form-group"><label class="form-label">NPS %</label><input type="number" placeholder="0" min="0" max="10"></div>
+        <div class="form-group"><label class="form-label">PRAN Number</label><input type="text" placeholder="Enter PRAN"></div>
+        <div class="form-group"><label class="form-label">NPS Amount (&#8377;)</label><input type="text" value="&#8377;0" readonly style="opacity:0.6"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-nps-new')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-nps-new')">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-nps-edit" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128200; Edit NPS Declaration</div><div class="modal-close" onclick="closeModal('modal-nps-edit')">&times;</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Effective Month</label><input type="text" value="Not set" readonly style="opacity:0.6"></div>
+        <div class="form-group"><label class="form-label">NPS %</label><input type="number" value="0" min="0" max="10"></div>
+        <div class="form-group"><label class="form-label">PRAN Number</label><input type="text" placeholder="Enter PRAN"></div>
+        <div class="form-group"><label class="form-label">NPS Amount (&#8377;)</label><input type="text" value="&#8377;0" readonly style="opacity:0.6"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-nps-edit')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-nps-edit')">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- VEHICLE ADD MODAL -->
+<div class="modal-backdrop" id="modal-vehicle-add" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128663; Vehicle Details</div><div class="modal-close" onclick="closeModal('modal-vehicle-add')">&times;</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Vehicle Type</label><select><option>Two Wheeler</option><option>Four Wheeler &lt;=1600cc</option><option selected>Four Wheeler &gt;1600cc</option></select></div>
+        <div class="form-group"><label class="form-label">Engine CC</label><input type="number" value="1800"></div>
+        <div class="form-group"><label class="form-label">Driver Salary (&#8377;/month)</label><input type="number" value="900"></div>
+        <div class="form-group"><label class="form-label">From</label><input type="date" value="2025-04-01"></div>
+        <div class="form-group"><label class="form-label">To</label><input type="date" value="2026-03-31"></div>
+        <div class="form-group"><label class="form-label">Owned By</label><select><option selected>Self</option><option>Employer</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-vehicle-add')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-vehicle-add')">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLAIM REIMBURSEMENT MODALS -->
+<div class="modal-backdrop" id="modal-claim-medical" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#9764; Medical Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-medical')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;15,000</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;15,000</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option><option>September 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="15000"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes about this claim..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-medical')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-medical')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-claim-lta" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#9992; LTA Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-lta')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;40,000</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;40,000</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="40000"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes about this claim..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-lta')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-lta')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-claim-food" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#127860; Food Coupons Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-food')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;26,400</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;26,400</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="26400"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-food')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-food')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-claim-fuel" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#9981; Fuel Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-fuel')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;19,200</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;19,200</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="19200"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-fuel')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-fuel')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-claim-tel" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128222; Telephone Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-tel')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;12,000</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;12,000</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="12000"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-tel')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-tel')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-claim-driver" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128664; Driver Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-driver')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;10,000</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;10,000</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="10000"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-driver')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-driver')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-claim-other" onclick="closeModalBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><div class="modal-title">&#128230; Other Reimbursement</div><div class="modal-close" onclick="closeModal('modal-claim-other')">&times;</div></div>
+    <div class="modal-body">
+      <div class="info-strip" style="margin-bottom:16px">
+        <div class="info-cell"><div class="cell-label">Eligible</div><div class="cell-value">&#8377;3,400</div></div>
+        <div class="info-cell"><div class="cell-label">Claimed</div><div class="cell-value" style="color:var(--mint)">&#8377;0</div></div>
+        <div class="info-cell"><div class="cell-label">Balance</div><div class="cell-value" style="color:var(--amber)">&#8377;3,400</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Claim Date</label><input type="date"></div>
+        <div class="form-group"><label class="form-label">Pay Period</label><select><option>July 2026</option><option>August 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Amount (&#8377;)</label><input type="number" placeholder="0.00" max="3400"></div>
+        <div class="form-group"><label class="form-label">Attachment</label><input type="file"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><textarea rows="3" placeholder="Add any notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-claim-other')">Cancel</button>
+      <button class="btn-cta" onclick="closeModal('modal-claim-other')">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+// ---- Page titles map ----
+const pageTitles = {
+  'dashboard': 'Dashboard',
+  'investment-declarations': 'My Investment Declarations',
+  'declare-investments': 'Declare Investments',
+  'actual-proof': 'My Actual Proof Submissions',
+  'proof-form': 'Actual Proof Submission',
+  'flexi-planner': 'Flexi Planner',
+  'vpf': 'VPF Declarations',
+  'nps': 'NPS Declarations',
+  'vehicle': 'Vehicle Information',
+  'claim': 'Claim Reimbursement'
+};
+
+// ---- Pages with sticky footers ----
+const footerPages = {
+  'declare-investments': 'footer-declare',
+  'proof-form': 'footer-proof',
+  'flexi-planner': 'footer-flexi'
+};
+
+// ---- Current page ----
+let currentPage = 'dashboard';
+
+// ---- Navigate to page ----
+function navigateTo(pageId) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('page-' + pageId);
+  if (target) target.classList.add('active');
+
+  // Update sidebar active
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navTarget = document.querySelector('.nav-item[data-page="' + pageId + '"]');
+  if (navTarget) navTarget.classList.add('active');
+  // For sub-pages, highlight parent
+  if (pageId === 'declare-investments') {
+    const parent = document.querySelector('.nav-item[data-page="investment-declarations"]');
+    if (parent) parent.classList.add('active');
+  }
+  if (pageId === 'proof-form') {
+    const parent = document.querySelector('.nav-item[data-page="actual-proof"]');
+    if (parent) parent.classList.add('active');
+  }
+
+  // Update topbar title
+  document.getElementById('topbar-title').textContent = pageTitles[pageId] || 'Dashboard';
+
+  // Handle sticky footers
+  Object.values(footerPages).forEach(fid => {
+    const el = document.getElementById(fid);
+    if (el) el.style.display = 'none';
+  });
+  if (footerPages[pageId]) {
+    const el = document.getElementById(footerPages[pageId]);
+    if (el) el.style.display = 'flex';
+  }
+
+  // Scroll to top
+  document.getElementById('content-scroll').scrollTop = 0;
+  currentPage = pageId;
+}
+
+// ---- Sidebar click ----
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    const page = this.getAttribute('data-page');
+    navigateTo(page);
+  });
+});
+
+// ---- Modal open/close ----
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalBackdrop(event) {
+  if (event.target === event.currentTarget) {
+    event.target.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+// Close on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+      m.classList.remove('open');
+    });
+    document.body.style.overflow = '';
+  }
+});
+
+// ---- Regime toggle ----
+function setRegime(regime) {
+  document.getElementById('regime-display').textContent = regime;
+  document.getElementById('regime-old').classList.toggle('active', regime === 'Old');
+  document.getElementById('regime-new').classList.toggle('active', regime === 'New');
+}
+
+// ---- Vehicle stepper ----
+function vehicleStep(step) {
+  document.getElementById('vehicle-step1').style.display = step === 1 ? 'block' : 'none';
+  document.getElementById('vehicle-step2').style.display = step === 2 ? 'block' : 'none';
+  const s1 = document.getElementById('v-step-1-dot');
+  const s2 = document.getElementById('v-step-2-dot');
+  s1.className = step === 1 ? 'step active' : 'step done';
+  s2.className = step === 2 ? 'step active' : 'step';
+}
+
+// ---- Add rent entry ----
+function addRentEntry() {
+  const container = document.getElementById('rent-entries');
+  const card = document.createElement('div');
+  card.className = 'glass-card';
+  card.style.marginBottom = '12px';
+  card.innerHTML = '<div class="form-grid">' +
+    '<div class="form-group"><label class="form-label">From</label><input type="month" value="2025-04"></div>' +
+    '<div class="form-group"><label class="form-label">To</label><input type="month" value="2026-03"></div>' +
+    '<div class="form-group"><label class="form-label">Metro City</label><select><option>Yes</option><option>No</option></select></div>' +
+    '<div class="form-group"><label class="form-label">Monthly Amount (₹)</label><input type="number" placeholder="0.00"></div>' +
+    '<div class="form-group"><label class="form-label">Landlord PAN</label><input type="text" placeholder="ABCDE1234F"></div>' +
+    '<div class="form-group"><label class="form-label">Landlord Name</label><input type="text" placeholder="Enter landlord name"></div>' +
+  '</div>';
+  container.appendChild(card);
+}
+
+// ---- Initialize: hide all footers ----
+Object.values(footerPages).forEach(fid => {
+  const el = document.getElementById(fid);
+  if (el) el.style.display = 'none';
+});
+</script>
+</body>
+</html>

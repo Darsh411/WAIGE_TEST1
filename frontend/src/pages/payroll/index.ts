@@ -1,0 +1,10 @@
+import './Report.css'
+
+export { default as ClaimHistory } from './ClaimHistory'
+export { default as CurrentCTC } from './CurrentCTC'
+export { default as CTCReports } from './CTCReports'
+export { default as FlexiBreakup } from './FlexiBreakup'
+export { default as EmployeePaySlip } from './EmployeePaySlip'
+export { default as EmployeeYTDReport } from './EmployeeYTDReport'
+export { default as EmployeeITComputation } from './EmployeeITComputation'
+export { default as SalaryVariance } from './SalaryVariance'

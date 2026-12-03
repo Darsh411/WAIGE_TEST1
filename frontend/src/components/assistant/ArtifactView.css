@@ -1,0 +1,74 @@
+.artifact {
+  margin-top: 10px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: 14px 14px 10px;
+}
+
+.artifact-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.artifact-chart-area {
+  width: 100%;
+}
+
+.artifact-note {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.artifact-table-scroll {
+  overflow-x: auto;
+  /* Room for the scrollbar so the last row isn't clipped against the border. */
+  padding-bottom: 2px;
+}
+
+.artifact-table table {
+  /* `auto` layout, NOT `fixed`: with a fixed layout the table can never exceed
+     100% of the bubble, so many columns are squeezed to a few pixels each and
+     the scroll container above never actually scrolls. Auto layout lets the
+     table grow to its content and hand the overflow to that container. */
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.artifact-table th,
+.artifact-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--faint);
+  vertical-align: top;
+}
+
+.artifact-table th {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  /* Headers set each column's floor. Wrapping them is what shattered long
+     labels ("Date of Joining") into one character per line. */
+  white-space: nowrap;
+}
+
+.artifact-table td {
+  /* Values may wrap, breaking unspaced strings (long emails) only as a last
+     resort once the column is already at its header width. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.artifact-table td {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.artifact-table tbody tr:last-child td {
+  border-bottom: none;
+}

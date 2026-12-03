@@ -1,0 +1,81 @@
+.myreq-page {
+  animation: myreq-fade-in 0.4s ease-out;
+}
+
+@keyframes myreq-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Row action icon (e.g. apply resignation) */
+.myreq-action {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--violet);
+  background: transparent;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--ease-fast),
+    background var(--ease-fast),
+    transform var(--ease-fast);
+}
+
+.myreq-action:hover {
+  border-color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+  transform: translateY(-1px);
+}
+
+/* ─── Resignation form ─── */
+
+.resign-form-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.resign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 24px;
+}
+
+.resign-section-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--violet);
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--faint);
+}
+
+
+@media (max-width: 900px) {
+  .resign-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .resign-grid {
+    grid-template-columns: 1fr;
+  }
+}

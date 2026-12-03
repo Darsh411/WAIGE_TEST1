@@ -1,0 +1,833 @@
+/* ═══════════════════════════════════════════════════════════
+   V2 Design System — Bento Dashboard + Overlay Modal
+   Modern fintech-inspired, zero tables, zero accordions
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Hero Stats Row ─── */
+
+.v2-hero {
+  display: flex;
+  gap: 12px;
+  margin-bottom: var(--sp-lg, 16px);
+}
+
+.v2-hero-card {
+  flex: 1;
+  position: relative;
+  /* Compact — was 20px 24px. The hero shows two small numbers, not a full
+     card of content, so it doesn't need this much air. */
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 10px);
+  background: var(--card-bg);
+  border: 1px solid var(--faint);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: border-color var(--ease-fast), box-shadow var(--ease-fast);
+}
+
+.v2-hero-card:hover {
+  border-color: color-mix(in srgb, var(--violet) 30%, var(--faint));
+  box-shadow: var(--shadow-card);
+}
+
+.v2-hero-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-accent);
+  opacity: 0.6;
+}
+
+.v2-hero-card--mint::after { background: var(--mint); }
+.v2-hero-card--rose::after { background: var(--rose); }
+.v2-hero-card--amber::after { background: var(--amber, #f0b429); }
+
+.v2-hero-val {
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.v2-hero-val--mint { color: var(--mint); }
+.v2-hero-val--violet { color: var(--violet); }
+.v2-hero-val--rose { color: var(--rose); }
+.v2-hero-val--amber { color: var(--amber, #f0b429); }
+
+.v2-hero-label {
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ─── Bento Grid ─── */
+
+.v2-bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: var(--sp-xl);
+}
+
+.v2-bento-card {
+  position: relative;
+  padding: 24px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color var(--ease-fast), box-shadow var(--ease-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.v2-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--violet) 40%, var(--faint));
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  /* Dark mode: brighten with a whiteish wash so the raised card doesn't just
+     look like a shadow. Light mode already reads well against the page. */
+  background: var(--card-bg);
+}
+body:not(.light) .v2-bento-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.v2-bento-card:active {
+  transform: translateY(-1px);
+}
+
+.v2-bento-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.v2-bento-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  flex-shrink: 0;
+}
+
+.v2-bento-arrow {
+  font-size: 18px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.v2-bento-card:hover .v2-bento-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.v2-bento-title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.v2-bento-meta {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.v2-bento-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.v2-bento-amount {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Progress bar (inside bento cards) ─── */
+
+.v2-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.v2-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--gradient-accent);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v2-progress-fill--mint { background: var(--mint); }
+.v2-progress-fill--amber { background: var(--amber, #f0b429); }
+
+/* ─── Centered Overlay Modal ─── */
+
+.v2-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(6px);
+  z-index: 900;
+  animation: v2-overlay-in 0.2s ease-out;
+  padding: 24px;
+}
+
+@keyframes v2-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.v2-modal {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+  animation: v2-modal-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.v2-modal--wide {
+  width: min(920px, 100%);
+}
+
+@keyframes v2-modal-pop {
+  from { opacity: 0; transform: scale(0.95) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.v2-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--faint);
+  flex-shrink: 0;
+}
+
+.v2-modal-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.v2-modal-subtitle {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.v2-modal-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color var(--ease-fast), border-color var(--ease-fast);
+}
+
+.v2-modal-close:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+.v2-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* Same rule as .form-actions (styles/shared.css): secondary first, primary
+   last, right-aligned. A modal footer is a form action row that happens to
+   sit in a dialog. */
+.v2-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--faint);
+  flex-shrink: 0;
+}
+
+/* Buttons size to their label. `flex: 1` here used to stretch Submit across
+   the whole footer, so the same button was full-width in a modal and
+   label-width on a page — the most visible of the inconsistencies. */
+.v2-modal-footer .cta-btn,
+.v2-modal-footer .form-btn {
+  flex: 0 0 auto;
+}
+
+/* ─── Card List (replaces tables) ─── */
+
+.v2-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-card-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform 0.15s ease;
+}
+
+/* Hover — was `--panel-2`, which is nearly identical to `--panel` in dark
+   mode and made the hover state disappear. In dark mode, brighten to a
+   whiteish wash so the row visibly lifts off the card. Light mode keeps the
+   subtle violet tint. */
+.v2-card-item:hover {
+  border-color: color-mix(in srgb, var(--violet) 25%, var(--faint));
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+}
+body:not(.light) .v2-card-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: color-mix(in srgb, #ffffff 25%, var(--faint));
+}
+
+.v2-card-item:active {
+  transform: scale(0.995);
+}
+
+.v2-card-item--static {
+  cursor: default;
+}
+
+.v2-card-item--static:hover {
+  transform: none;
+}
+
+.v2-card-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  flex-shrink: 0;
+}
+
+.v2-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-card-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.v2-card-desc {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.v2-card-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.v2-card-amount {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-card-tag {
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.v2-card-tag--mint {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+}
+
+.v2-card-tag--amber {
+  color: var(--amber, #f0b429);
+  background: color-mix(in srgb, var(--amber, #f0b429) 12%, transparent);
+}
+
+.v2-card-tag--violet {
+  color: var(--on-accent);
+  background: var(--gradient-accent);
+}
+
+.v2-card-tag--rose {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+}
+
+/* ─── Inline KV pairs (inside cards/modals) ─── */
+
+.v2-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--faint);
+}
+
+.v2-kv-row:last-child {
+  border-bottom: none;
+}
+
+.v2-kv-label {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.v2-kv-value {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-kv-value--mint { color: var(--mint); }
+
+/* ─── Info strip ─── */
+
+.v2-info-strip {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.v2-info-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-right: 1px solid var(--faint);
+}
+
+.v2-info-cell:last-child {
+  border-right: none;
+}
+
+.v2-info-label {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v2-info-value {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Form grid ─── */
+
+/* minmax(0, 1fr) keeps the columns equal even when a control's content is
+   wider than its share. */
+.v2-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Each cell is a label above its control, spaced like .form-field. Without
+   this the label was an inline span and the gap under it depended on line
+   height, so fields built from FormField components and hand-built ones sat
+   at different offsets in the same card. */
+.v2-form-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.v2-form-grid .field-full {
+  grid-column: 1 / -1;
+}
+
+/* ─── FAB (Floating Action Button) ─── */
+
+.v2-fab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--gradient-accent);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 12px 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--violet) 30%, transparent);
+  transition: transform 0.15s ease, box-shadow var(--ease-fast);
+}
+
+.v2-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--violet) 40%, transparent);
+}
+
+.v2-fab:active {
+  transform: translateY(0);
+}
+
+/* ─── Badges ─── */
+
+.v2-badge {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.v2-badge--mint {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+}
+
+.v2-badge--amber {
+  color: var(--amber, #f0b429);
+  background: color-mix(in srgb, var(--amber, #f0b429) 12%, transparent);
+}
+
+.v2-badge--violet {
+  color: var(--on-accent);
+  background: var(--gradient-accent);
+}
+
+/* ─── Stepper ─── */
+
+.v2-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: var(--sp-xl);
+}
+
+.v2-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--ease-fast);
+}
+
+.v2-step:hover { color: var(--text); }
+
+.v2-step--active {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.v2-step--done { color: var(--mint); }
+
+.v2-step-num {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  border-radius: 50%;
+  border: 2px solid var(--faint);
+  color: var(--muted);
+  transition: all var(--ease-fast);
+}
+
+.v2-step--active .v2-step-num {
+  background: var(--gradient-accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.v2-step--done .v2-step-num {
+  background: var(--mint);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.v2-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--faint);
+  min-width: 24px;
+}
+
+.v2-step-line--done { background: var(--mint); }
+
+/* ─── Section card ─── */
+
+.v2-section {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.v2-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.v2-section-body {
+  padding: 20px;
+}
+
+/* ─── Footer ─── */
+
+/* In-flow totals bar. The sticky .v2-footer below hovered over the content and
+   carried a duplicate submit; the Flexi Planner now places its totals here,
+   directly above the declaration's own I Agree + Submit. */
+.v2-totals {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 14px 24px;
+  margin-top: var(--sp-xl);
+  margin-bottom: var(--sp-md);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+}
+
+.v2-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 24px;
+  background: var(--ink);
+  border-top: 1px solid var(--faint);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+  z-index: 50;
+  margin-top: var(--sp-xl);
+}
+
+.v2-footer-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v2-footer-stat-label {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v2-footer-stat-value {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-footer-stat-value--mint { color: var(--mint); }
+
+.v2-footer-spacer { flex: 1; }
+
+/* Extra right-side padding on the sticky footer so the trailing Submit
+   button (last child on DeclareInvestmentsV2, ActualProofFormV2 and
+   FlexiPlannerV2) sits clear of the AssistantFab, which is fixed at the
+   bottom-right of the viewport. The FAB is ~80px wide including its side
+   margin; 96px gives it breathing room on desktop. Mobile hides the FAB's
+   label so a tighter reserve is enough. */
+.v2-footer {
+  padding-right: 96px;
+}
+@media (max-width: 480px) {
+  .v2-footer {
+    padding-right: 80px;
+  }
+}
+
+/* ─── Empty ─── */
+
+.v2-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 56px 24px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.v2-empty-icon {
+  font-size: 36px;
+  opacity: 0.3;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .v2-hero {
+    flex-direction: column;
+  }
+
+  .v2-bento {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-modal {
+    width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .v2-overlay {
+    padding: 0;
+  }
+
+  .v2-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-info-strip {
+    flex-wrap: wrap;
+  }
+
+  .v2-info-cell {
+    min-width: 100px;
+    border-bottom: 1px solid var(--faint);
+  }
+
+  .v2-card-item {
+    flex-wrap: wrap;
+  }
+}
+
+/* Submission feedback from POST /v1/execute, shared by the v2 declaration
+   screens (NPS, VPF). */
+.v2-submit-msg {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v2-submit-msg--error {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.v2-submit-msg--ok {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+/* Per-field detail the API returned, paths intact. */
+.v2-submit-fields {
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}
+
+/* Amount and percentage cells read right-aligned with tabular figures, matching
+   the payroll system's own declaration forms. */
+.v2-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typed, not stepped — the spinner arrows invite accidental scroll-wheel edits. */
+.v2-num[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.v2-num[type='number']::-webkit-inner-spin-button,
+.v2-num[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* The declaration type decides which of amount/percentage is live; the other
+   stays visible but inert, matching the payroll form. */
+.v2-form-grid .form-control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--panel-2);
+}
+
+/* Secondary line on a card end — e.g. the effective-from date. */
+.v2-card-sub {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}

@@ -1,0 +1,471 @@
+/* ═══════════════════════════════════════════════════════════
+   Shared Utility Styles
+   ═══════════════════════════════════════════════════════════
+   Centralized patterns used across all pages. Import once
+   in index.css — never duplicate these in page CSS files.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Animations ─── */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: fade-in 0.5s ease-out;
+}
+
+.detail-enter {
+  animation: slide-down 0.2s ease-out;
+}
+
+/* ─── Page header ─── */
+
+.view-head {
+  margin-bottom: var(--sp-xl);
+}
+
+.view-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--text);
+}
+
+.view-sub {
+  font-size: var(--fs-base);
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.view-crumb {
+  font-size: var(--fs-xs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.view-crumb b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ─── Glass card base ─── */
+
+.g-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.g-card + .g-card {
+  margin-top: 16px;
+}
+
+.oa-columns > .g-card + .g-card {
+  margin-top: 0;
+}
+
+.g-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.g-card-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.g-card-tag {
+  font-size: var(--fs-sm);
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.g-card-body {
+  padding: var(--sp-lg);
+}
+
+/* ─── Status chips ─── */
+
+.chip {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  border: 1px solid;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.chip-ok {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+
+.chip-warn {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.chip-err {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+.chip-muted {
+  color: var(--muted);
+  border-color: var(--faint);
+}
+
+/* ─── Data table base ─── */
+
+.d-table-wrap {
+  overflow-x: auto;
+}
+
+.d-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.d-th {
+  font-size: var(--fs-base);
+  letter-spacing: 0.3px;
+  color: var(--text);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--faint);
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.d-th-right {
+  text-align: right;
+}
+
+.d-th-center {
+  text-align: center;
+}
+
+.d-row {
+  transition: background var(--ease-fast);
+}
+
+.d-row:hover {
+  background: var(--panel);
+}
+
+.d-td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--faint);
+  white-space: nowrap;
+}
+
+.d-row:last-child .d-td {
+  border-bottom: none;
+}
+
+.d-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.d-bold {
+  font-weight: 600;
+}
+
+.d-muted {
+  color: var(--muted);
+}
+
+.d-mint {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.d-rose {
+  color: var(--rose);
+}
+
+/* ─── Readonly field ─── */
+
+/* Same box as an editable .form-control (see FormField.css) so a read-only
+   value beside an input is the same height and text size. */
+.readonly-field {
+  box-sizing: border-box;
+  min-height: 42px;
+  font-size: var(--fs-base);
+  line-height: 20px;
+  font-weight: 500;
+  padding: 10px 13px;
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Field label ─── */
+
+.field-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── Pill buttons ─── */
+
+.pill-btn {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 5px 14px;
+  cursor: pointer;
+  background: none;
+  transition:
+    background var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.pill-btn-mint {
+  color: var(--mint);
+  border: 1px solid color-mix(in srgb, var(--mint) 35%, transparent);
+}
+
+.pill-btn-mint:hover {
+  background: var(--panel);
+  border-color: var(--mint);
+}
+
+.pill-btn-violet {
+  color: var(--violet);
+  border: 1px solid color-mix(in srgb, var(--violet) 35%, transparent);
+}
+
+.pill-btn-violet:hover {
+  background: var(--panel);
+  border-color: var(--violet);
+}
+
+.pill-btn-rose {
+  color: var(--rose);
+  border: 1px solid color-mix(in srgb, var(--rose) 35%, transparent);
+}
+
+.pill-btn-rose:hover {
+  background: var(--panel);
+}
+
+/* ─── Gradient CTA button ─── */
+
+/* The app has two names for the same primary action — `.cta-btn` here and
+   `.form-btn.form-btn-primary` in FormField.css. They had drifted apart on
+   padding (8px vs 10px) and minimum height, so the identical Submit button was
+   visibly a different size depending on which page you were on. The metrics
+   below are shared between the two; keep them in step. */
+.cta-btn {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--gradient-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  min-height: 40px;
+  cursor: pointer;
+  width: fit-content;
+  transition:
+    transform var(--ease-fast),
+    filter var(--ease-fast);
+}
+
+/* A label with a trailing icon. */
+.cta-btn--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cta-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.cta-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* ─── Select option styling ─── */
+
+/* The native <option> list is drawn by the OS, not the page, so it cannot be
+   themed with our tokens directly. It IS driven by `color-scheme` on the
+   select, which every control sets from the active theme (dark by default,
+   light under body.light — see FormField.css). That gives a dark popup in dark
+   mode and a light one in light mode, drawn by the platform.
+ *
+ * Explicit colours are therefore set as a MATCHED PAIR or not at all. An
+ * earlier version pinned options to black-on-white in both themes: it fixed
+ * the real bug it was written for — `color: var(--text)`, a near-white ink,
+ * rendering white-on-white in dark mode — but did it by making every dropdown
+ * light, which is why they stopped matching the rest of the app.
+ *
+ * Setting only the background, or only the colour, is what breaks this: the
+ * unset half falls back to the platform's own scheme and the two can collide.
+ */
+select option,
+select.form-control option,
+.form-control option,
+.form-select option {
+  background: var(--ink);
+  color: var(--text);
+  padding: 8px;
+}
+
+/* Light mode gets the matching pair, so neither half is ever left to the
+   platform while the other is themed. */
+body.light select option,
+body.light select.form-control option,
+body.light .form-control option,
+body.light .form-select option {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+/* ─── Mandatory field indicator (red asterisk before label) ─── */
+
+.di-req::before {
+  content: '* ';
+  color: var(--rose);
+}
+
+/* ─── Focusable input base ─── */
+
+.input-focus:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.15);
+}
+
+/* ─── Count badge ─── */
+
+.row-count {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ─── Date badge ─── */
+
+.date-badge {
+  font-size: var(--fs-xs);
+  color: var(--mint);
+  border: 1px solid color-mix(in srgb, var(--mint) 35%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+/* ─── Declaration block ─── */
+
+.declaration-text {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  line-height: 1.8;
+  background: var(--panel);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+}
+
+.declaration-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border-top: 1px solid var(--faint);
+}
+
+.declaration-agree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-base);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.declaration-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+
+.declaration-submit {
+  align-self: center;
+  min-width: 240px;
+  padding: 12px 40px;
+  font-size: var(--fs-md);
+}
+
+/* ─── Form action row ───
+ *
+ * The standard footer for any form: actions right-aligned, secondary first and
+ * the primary action last, so the confirming button is always in the same
+ * place — the bottom-right corner — on every form in the app.
+ *
+ * Six pages had six different treatments before this: Submit on the left on
+ * some and the right on others, full-width on two, chip-sized on another, with
+ * and without ✓ icons. Use this class for the row and `.cta-btn` /
+ * `.form-btn.form-btn-secondary` for the buttons; do not restyle them per page.
+ */
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: var(--sp-lg);
+}
+
+/* Buttons in the row size to their label. Nothing stretches: a Submit that
+   fills the width reads as a different control from the same button on the
+   next page. */
+.form-actions > .cta-btn,
+.form-actions > .form-btn {
+  flex: 0 0 auto;
+}

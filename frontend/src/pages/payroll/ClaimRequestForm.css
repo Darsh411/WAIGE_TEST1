@@ -1,0 +1,111 @@
+.claim-form-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.claim-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 24px;
+}
+
+/* Notes spans the remaining two columns, mirroring the screenshot */
+.claim-field-wide {
+  grid-column: span 2;
+}
+
+.claim-dropzone {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.claim-dropzone:hover {
+  border-color: var(--violet);
+  background: var(--panel);
+}
+
+.claim-dropzone-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.claim-dropzone-text {
+  font-size: var(--fs-sm);
+  color: var(--violet);
+}
+.claim-file-attached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.claim-file-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claim-file-remove {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--faint);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.claim-file-remove:hover {
+  background: var(--rose);
+  color: var(--on-accent, #fff);
+}
+
+
+
+@media (max-width: 900px) {
+  .claim-form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .claim-field-wide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .claim-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .claim-field-wide {
+    grid-column: span 1;
+  }
+}

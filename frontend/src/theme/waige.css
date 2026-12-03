@@ -1,0 +1,463 @@
+/* ═══════════════════════════════════════════════════════════
+   Waige skin
+   ═══════════════════════════════════════════════════════════
+   A third look for the whole app, ported from prototypes/mock-screens.html
+   (itself sampled from the source screenshots in Mock Screens.docx). Same
+   pages, same routes, same data — only the styling changes. Applied by adding
+   `ui-waige` to <body> (see hooks/useUiMode.ts); removing the class returns
+   every screen to the classic look with nothing else to undo.
+
+   Like chaos.css this works as a skin because the app is token-driven: almost
+   everything below is a token override, and the component rules that follow
+   exist only for what tokens cannot express — the glass blur, the ambient
+   blobs, the card header strip, and the KPI accent bar.
+
+   Design language, from the prototype:
+     white ground, near-navy ink, cool grey rails
+     plum primary / crimson active tabs / amber current-step
+     small radii (4-8px), hairline #e4e6ef rules, flat 1px shadows, no blur
+   ═══════════════════════════════════════════════════════════ */
+
+body.ui-waige {
+  /* ─── Surfaces ─── */
+  /* The classic surfaces are translucent white over a dark ground. On a white
+     ground they have to become opaque, or every card washes out. --panel is
+     the cool rail grey the prototype uses for the sidebar and hover states. */
+  --ink: #ffffff;
+  --drawer: #ffffff;
+  --panel: #f1f4fa;
+  --panel-2: #e8ecf5;
+  --glass: #ffffff;
+  --card-bg: #ffffff;
+
+  /* Prototype-only surfaces, referenced by the component rules below. */
+  --wg-head: #fbfdfb; /* card header strip */
+  --wg-sunken: #f7f8fa;
+  --wg-rail-active: #2b3934; /* active nav row — dark green-charcoal */
+  --wg-line-strong: #e2e2e2; /* control borders */
+  --wg-hover: #e3e8f2; /* nav hover */
+
+  /* ─── Text ─── */
+  /* Dark mode drove --text and --muted both to white; on a white ground that
+     is invisible, so this restores the prototype's two-tone scale. --text is
+     body copy, --muted is meta/labels, and headings take --wg-heading. */
+  --text: #181c32;
+  --muted: #7e8299;
+  --muted-surface: #7e8299;
+  --wg-heading: #3f4254;
+  --on-accent: #ffffff;
+
+  /* ─── Borders ─── */
+  --faint: #e4e6ef;
+
+  /* ─── Accents ─── */
+  /* --violet and --mint are the app's two accent slots; here they carry plum
+     (primary actions) and the prototype's green. Semantic colours stay
+     semantic: rose still means error, amber still means pending. */
+  --violet: #6d4d63; /* plum — Submit / primary actions */
+  --mint: #12a76b; /* green — approved / positive delta */
+  --rose: #e8394a;
+  --amber: #ffa500;
+  --sky: #0c76fd;
+  --lime: #12a76b;
+  --pink: #890618;
+  --orange: #e8833a;
+  --crimson: #890618; /* active tab text + underline */
+  --gradient-accent: linear-gradient(135deg, #6d4d63, #890618);
+
+  /* Ambient atmosphere belongs to the dark theme; waige is flat by design. */
+  --blob-opacity: 0;
+  --blob-o: 0;
+  --grain-opacity: 0;
+  --grain-o: 0;
+
+  /* ─── Typography ─── */
+  /* Manrope is already loaded and is what the prototype specifies. */
+  --font-display: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 10.5px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+
+  /* ─── Shape ─── */
+  /* The prototype is an enterprise console: much tighter radii than zen. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ─── Metrics ─── */
+  --sidebar-width: 262px;
+  --sidebar-width-collapsed: 62px;
+  --topbar-height: 64px;
+
+  /* ─── Shadows ─── */
+  /* Flat and close to the surface — no dark-theme depth. */
+  --shadow-card: 0 1px 3px rgba(24, 28, 50, 0.07);
+  --shadow-hover: 0 6px 24px rgba(24, 28, 50, 0.14);
+
+  color-scheme: light;
+}
+
+/* The light-mode toggle is redundant here — waige is a fixed light palette,
+   the way the source design is. Keeping the same values under `.light` means
+   the sun/moon button cannot half-apply a theme this skin never had. (TopBar
+   hides that button in this mode; this is the belt-and-braces half.) */
+body.ui-waige.light {
+  --ink: #ffffff;
+  --drawer: #ffffff;
+  --panel: #f1f4fa;
+  --panel-2: #e8ecf5;
+  --glass: #ffffff;
+  --card-bg: #ffffff;
+  --text: #181c32;
+  --muted: #7e8299;
+  --muted-surface: #7e8299;
+  --faint: #e4e6ef;
+  --violet: #6d4d63;
+  --mint: #12a76b;
+  --rose: #e8394a;
+  --on-accent: #ffffff;
+}
+
+/* The accent swatches re-tint zen's violet/mint pair. This skin's palette is
+   drawn from the source screenshots, so it holds regardless of that choice —
+   otherwise picking an accent would half-repaint a theme it was never
+   designed for. Same reasoning as the light-mode block above. */
+body.ui-waige[data-accent] {
+  --violet: #6d4d63;
+  --mint: #12a76b;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Beyond tokens
+   ───────────────────────────────────────────────────────────── */
+
+/* Glass is the classic look's signature and the opposite of this one: the
+   prototype is opaque white cards with a hairline rule. */
+body.ui-waige *:not(svg):not(svg *) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Ambient blobs and grain are positioned decoration, not tokens. */
+body.ui-waige .login-glow,
+body.ui-waige .login-blob,
+body.ui-waige .glow {
+  display: none;
+}
+
+/* Scrollbars — index.css tints these off --muted, which is now a mid grey. */
+body.ui-waige ::-webkit-scrollbar-thumb {
+  background: #c9ced9;
+}
+body.ui-waige ::-webkit-scrollbar-thumb:hover {
+  background: #aab2c0;
+}
+
+/* ─── Type ─── */
+/* Headings drop the dark theme's light weight for the prototype's semibold
+   near-navy, and lose the wide display tracking. */
+body.ui-waige h1,
+body.ui-waige h2,
+body.ui-waige h3,
+body.ui-waige .view-title {
+  font-family: var(--font-display);
+  color: var(--wg-heading);
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+body.ui-waige .view-title {
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The source marks the page title with a small amber square. */
+body.ui-waige .view-title::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--amber);
+  flex-shrink: 0;
+}
+
+/* ─── Top bar ─── */
+body.ui-waige .topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--faint);
+}
+
+body.ui-waige .topbar-client-logo {
+  color: #8b181b; /* the PayAzzure 'A' mark */
+}
+
+/* ─── Sidebar ─── */
+/* The rail sits on the cool grey ground, not on the page white, so the
+   collapsed rail still reads as a distinct region. */
+body.ui-waige .sidebar {
+  background: var(--panel);
+  border-right: 1px solid var(--faint);
+}
+
+body.ui-waige .nav-item {
+  color: var(--wg-heading);
+  font-weight: 500;
+  border-radius: var(--radius-md);
+}
+
+body.ui-waige .nav-item:hover {
+  background: var(--wg-hover);
+}
+
+/* Active row is the dark green-charcoal fill from the source. Scoped to
+   `.expanded` for the same reason the base sidebar does it: a filled box must
+   never be painted while the rail is mid-resize. */
+body.ui-waige .sidebar-wrap.expanded .nav-item.active,
+body.ui-waige .sidebar-wrap.expanded .nav-item[aria-current='page'] {
+  background: var(--wg-rail-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+body.ui-waige .sidebar-wrap.expanded .nav-item.active .nav-icon,
+body.ui-waige .sidebar-wrap.expanded .nav-item[aria-current='page'] .nav-icon {
+  color: #ffffff;
+}
+
+body.ui-waige .nav-icon {
+  color: var(--wg-heading);
+}
+
+/* ─── Cards ─── */
+/* The prototype's card is opaque white with a tinted header strip, where the
+   zen card is a translucent gradient with a transparent head. */
+body.ui-waige .glass-card,
+body.ui-waige .g-card {
+  background: #ffffff;
+  border: 1px solid var(--faint);
+  box-shadow: var(--shadow-card);
+}
+
+body.ui-waige .glass-card-head,
+body.ui-waige .g-card-head {
+  background: var(--wg-head);
+  border-bottom: 1px solid var(--faint);
+}
+
+/* Card labels lose the dark theme's tiny uppercase tracking — the source
+   sets them as plain bold sentence-case headings. */
+body.ui-waige .glass-card-label,
+body.ui-waige .g-card-label {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--wg-heading);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.ui-waige .glass-card-tag,
+body.ui-waige .g-card-tag {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── KPI / metric tiles ─── */
+/* The source tops each tile with a 3px accent bar. --accent-bar lets a page
+   set its own series colour; the plum primary is the fallback. */
+body.ui-waige .kpi,
+body.ui-waige .metric-card,
+body.ui-waige .stat-card {
+  background: #ffffff;
+  border: 1px solid var(--faint);
+  border-top: 3px solid var(--accent-bar, var(--violet));
+  box-shadow: var(--shadow-card);
+}
+
+body.ui-waige .kpi-label,
+body.ui-waige .metric-key {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+body.ui-waige .kpi-value,
+body.ui-waige .metric-val {
+  color: var(--wg-heading);
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Buttons ─── */
+body.ui-waige .btn {
+  border: 1px solid var(--wg-line-strong);
+  background: #ffffff;
+  color: var(--wg-heading);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+}
+
+body.ui-waige .btn:hover {
+  background: var(--panel);
+  border-color: #c9ced9;
+}
+
+/* Primary is solid plum with white ink — the source's Submit button. */
+body.ui-waige .btn-primary {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: #ffffff;
+}
+
+body.ui-waige .btn-primary:hover {
+  background: #5c4054;
+  border-color: #5c4054;
+}
+
+/* ─── Chips ─── */
+/* Zen draws chips as a coloured outline on a dark ground. The source fills
+   them with a pale tint and darkens the text, which is what reads on white. */
+body.ui-waige .chip {
+  border-radius: var(--radius-sm);
+  border-color: transparent;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+body.ui-waige .chip-ok,
+body.ui-waige .chip-mint {
+  background: #e3f6ee;
+  color: #12a76b;
+}
+
+body.ui-waige .chip-warn,
+body.ui-waige .chip-amber {
+  background: #fff2d9;
+  color: #b8760a;
+}
+
+body.ui-waige .chip-err,
+body.ui-waige .chip-rose {
+  background: #fde8ea;
+  color: var(--rose);
+}
+
+body.ui-waige .chip-violet {
+  background: #eef4ff;
+  color: var(--sky);
+}
+
+body.ui-waige .chip-muted {
+  background: var(--panel);
+  color: var(--muted);
+}
+
+/* ─── Tables ─── */
+/* Header row sits on the tinted strip; rows hover to the same sunken grey. */
+body.ui-waige .d-th {
+  background: var(--wg-head);
+  color: var(--wg-heading);
+  font-weight: 700;
+  border-bottom: 1px solid var(--faint);
+}
+
+body.ui-waige .d-td {
+  border-bottom: 1px solid var(--faint);
+}
+
+body.ui-waige .d-row:hover .d-td {
+  background: var(--wg-sunken);
+}
+
+/* ─── Tabs ─── */
+/* Active tab is crimson with a crimson underline, as in the source. */
+body.ui-waige .tab.on,
+body.ui-waige .tab.active,
+body.ui-waige .tab[aria-selected='true'] {
+  color: var(--crimson);
+  border-bottom-color: var(--crimson);
+}
+
+/* ─── Form controls ─── */
+body.ui-waige .field-input,
+body.ui-waige .ctrl,
+body.ui-waige input[type='text'],
+body.ui-waige input[type='number'],
+body.ui-waige input[type='date'],
+body.ui-waige input[type='password'],
+body.ui-waige input[type='email'],
+body.ui-waige select,
+body.ui-waige textarea {
+  background: #ffffff;
+  border: 1px solid var(--wg-line-strong);
+  color: var(--text);
+  border-radius: var(--radius-md);
+}
+
+body.ui-waige .field-input:focus,
+body.ui-waige .ctrl:focus-within,
+body.ui-waige input:focus,
+body.ui-waige select:focus,
+body.ui-waige textarea:focus {
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(12, 118, 253, 0.12);
+  outline: none;
+}
+
+/* Read-only / auto-filled fields render on a grey ground in the source. */
+body.ui-waige .field-input[readonly],
+body.ui-waige .field-input:disabled,
+body.ui-waige input[readonly],
+body.ui-waige input:disabled,
+body.ui-waige select:disabled {
+  background: #f4f6f9;
+  border-color: var(--faint);
+  color: var(--wg-heading);
+  font-weight: 600;
+}
+
+body.ui-waige .field-label,
+body.ui-waige .form-label {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--wg-heading);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ─── Brand ─── */
+/* The wordmark goes back to the true maroon on this light ground, matching
+   the guidelines' treatment for white and light surfaces (p.11-12). */
+body.ui-waige {
+  --waige-ink: var(--brand-maroon);
+}
+
+/* As in Chaos: this skin paints its own rail background, so the default
+   frosted blur underneath it is redundant. */
+body.ui-waige .sidebar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* As in Chaos: the element-level `color-scheme: dark` on selects would open a
+   dark popup inside this light skin. */
+body.ui-waige select,
+body.ui-waige .form-control,
+body.ui-waige .form-select,
+body.ui-waige .font-pick {
+  color-scheme: light;
+}
+
+body.ui-waige select option,
+body.ui-waige .form-control option,
+body.ui-waige .form-select option {
+  background: #ffffff;
+  color: #0a0a0a;
+}

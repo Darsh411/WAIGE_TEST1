@@ -1,0 +1,141 @@
+.myreq-page {
+  animation: myreq-fade-in 0.4s ease-out;
+}
+
+@keyframes myreq-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rmc-form-card {
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rmc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+}
+
+.rmc-field-full {
+  grid-column: 1 / -1;
+}
+
+
+
+/* ─── Conditional sub-form panel ─── */
+
+.rmc-subform {
+  border-top: 1px solid var(--faint);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rmc-subform-tab {
+  align-self: flex-start;
+  padding: 6px 14px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--violet);
+  border-bottom: 2px solid var(--violet);
+}
+
+/* ─── Upload file ─── */
+
+.rmc-dropzone {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.rmc-dropzone:hover {
+  border-color: var(--violet);
+  background: var(--panel);
+}
+
+.rmc-dropzone-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rmc-dropzone-text {
+  font-size: var(--fs-sm);
+  color: var(--violet);
+}
+.rmc-file-attached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.rmc-file-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rmc-file-remove {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--faint);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rmc-file-remove:hover {
+  background: var(--rose);
+  color: var(--on-accent, #fff);
+}
+
+@media (max-width: 700px) {
+  .rmc-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Attachment marker — the API sends a file name, not a URL, so the name is
+   shown on hover rather than linked. */
+.rt-doc {
+  cursor: help;
+  font-size: 14px;
+}

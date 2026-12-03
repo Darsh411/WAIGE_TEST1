@@ -1,0 +1,134 @@
+/* RouteOverlay — a full-screen popup that respects the sidebar's footprint
+   AND the topbar's height. The topbar sits above at ~62px (16px vertical
+   padding + ~30px content) and the sidebar owns the left column via
+   `--sidebar-width`. The overlay fills the remaining rectangle. */
+
+:root {
+  --route-overlay-top: 62px;
+}
+
+.route-overlay {
+  position: fixed;
+  top: var(--route-overlay-top);
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width);
+  z-index: 3800;
+  display: flex;
+  flex-direction: column;
+  /* Solid opaque per theme so nothing bleeds through. `--ink` is a token but
+     may resolve to a translucent tint in some themes; force a concrete
+     colour. Light/chaos overrides below. */
+  background: #0f1119;
+  animation: route-overlay-in 0.22s ease-out;
+}
+
+body.light .route-overlay {
+  background: #ffffff;
+}
+
+/* Collapsed sidebar: shrink our left offset to match. */
+body:has(.sidebar-wrap.collapsed) .route-overlay {
+  left: 60px;
+}
+
+/* Below the sidebar's breakpoint, cover the whole width but still respect
+   the topbar. */
+@media (max-width: 720px) {
+  .route-overlay {
+    left: 0;
+  }
+}
+
+@keyframes route-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-overlay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--faint);
+  background: var(--panel);
+  flex-shrink: 0;
+}
+
+.route-overlay-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.2px;
+}
+
+.route-overlay-close {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--faint);
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.route-overlay-close:hover {
+  color: var(--text);
+  border-color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+}
+
+.route-overlay-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 26px 0 40px;
+}
+/* The hosted page component uses .content-wrap-style spacing inside; scope
+   the same content column so pages render at the same width they do
+   in-shell. */
+.route-overlay-body > * {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--sp-xl);
+}
+.route-overlay-body > .wide-page,
+.route-overlay-body > *:has(.wide-page) {
+  max-width: 1400px;
+}
+
+/* Chaos: brutal offset frame instead of glass. */
+body.ui-chaos .route-overlay {
+  background: #f7f4ea;
+}
+body.ui-chaos .route-overlay-head {
+  background: #0a0a0a;
+  border-bottom: 2px solid #0a0a0a;
+}
+body.ui-chaos .route-overlay-title {
+  font-family: 'Anton', sans-serif;
+  color: #c8ff00;
+  letter-spacing: 1px;
+}
+body.ui-chaos .route-overlay-close {
+  border: 2px solid #c8ff00;
+  border-radius: 0;
+  color: #c8ff00;
+  background: transparent;
+}
+body.ui-chaos .route-overlay-close:hover {
+  background: #c8ff00;
+  color: #0a0a0a;
+  border-color: #c8ff00;
+}

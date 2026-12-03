@@ -1,0 +1,108 @@
+.report-page {
+  animation: report-fade-in 0.4s ease-out;
+}
+
+/* Shared filter row for API-backed report pages (payslip, salary variance). */
+.report-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  max-width: 720px;
+}
+
+/* Action button in the report page header (e.g. add / back).
+   Square by default for a single glyph, but grows to fit when it carries a
+   text label — "+ New Claim" was being crammed into a 38px box at 20px and
+   spilling out of it. */
+.report-head-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--ease-fast),
+    background var(--ease-fast),
+    transform var(--ease-fast);
+}
+
+.report-head-btn:hover {
+  border-color: var(--violet);
+  background: var(--panel);
+  transform: translateY(-1px);
+}
+
+.report-head-btn-add {
+  color: var(--on-accent, #fff);
+  background: var(--gradient-accent);
+  border-color: transparent;
+}
+
+/* A header button carrying words rather than one glyph: normal body size and
+   room to breathe on either side. */
+.report-head-btn-label {
+  padding: 0 16px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.report-head-btn-add:hover {
+  background: var(--gradient-accent);
+  filter: brightness(1.05);
+}
+
+/* Identity line under a report head — employee id · name · date of joining. */
+.report-meta {
+  margin: -4px 0 14px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+/* In-table action, e.g. "View" on a payroll summary row. */
+.report-link-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--ease-fast),
+    color var(--ease-fast);
+}
+
+.report-link-btn:hover:not(:disabled) {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+
+.report-link-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes report-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
